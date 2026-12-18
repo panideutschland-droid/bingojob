@@ -67,9 +67,20 @@ enum ApplicationStatus {
 
 enum FileKind {
   CV
+  CERTIFICATE
   COMPANY_LOGO
   AVATAR
   OTHER
+}
+
+// Controls who can see a job seeker's profile in the talent pool.
+// PRIVATE   = invisible to employers (only applies to jobs themselves)
+// ANONYMOUS = visible without name/contact; full profile after seeker approval
+// PUBLIC    = visible with name to verified employers
+enum ProfileVisibility {
+  PRIVATE
+  ANONYMOUS
+  PUBLIC
 }
 
 enum ReportStatus {
@@ -166,12 +177,17 @@ model JobSeekerProfile {
   skills          String[]
   desiredJobTypes EmploymentType[]
   remotePreferred Boolean          @default(false)
+  // talent-pool fields (reverse marketplace: employers find seekers)
+  visibility      ProfileVisibility @default(ANONYMOUS)
+  availableFrom   DateTime?
+  salaryExpectation Int?           // EUR / year, gross
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   experiences WorkExperience[]
   educations  Education[]
+  credentials Credential[]
 
   @@map("job_seeker_profiles")
 }
@@ -204,6 +220,23 @@ model Education {
   profile JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@map("educations")
+}
+
+// Certificates / qualifications (Zertifikate, Abschlüsse, Weiterbildungen)
+model Credential {
+  id         String    @id @default(cuid())
+  profileId  String
+  name       String    // e.g. "IHK Fachkraft für ..."
+  issuer     String?
+  issueDate  DateTime?
+  expiryDate DateTime?
+  fileId     String?   // uploaded proof document
+  createdAt  DateTime  @default(now())
+
+  profile JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  file    StoredFile?      @relation("CredentialFile", fields: [fileId], references: [id], onDelete: SetNull)
+
+  @@map("credentials")
 }
 
 // ---------------------------------------------------------------
@@ -380,6 +413,7 @@ model StoredFile {
   owner           User?         @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   companyAsLogo   Company?      @relation("CompanyLogo")
   applicationAsCv Application[] @relation("ApplicationCv")
+  credentialFile  Credential[]  @relation("CredentialFile")
 
   @@map("stored_files")
 }

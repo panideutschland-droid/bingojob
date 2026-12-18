@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/", label: "Start" },
   { href: "/jobs", label: "Jobs" },
+  { href: "/talente", label: "Talente" },
   { href: "/unternehmen", label: "Unternehmen" },
   { href: "/ratgeber", label: "Ratgeber" },
   { href: "/kontakt", label: "Kontakt" },
@@ -23,7 +24,7 @@ export function SiteHeader() {
       {/* white ellipse behind the logo, bleeding into the hero */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-16 left-[-7rem] h-44 w-[26rem] rounded-[50%] bg-white sm:left-[-5rem] lg:left-[-3rem] lg:w-[30rem]"
+        className="pointer-events-none absolute -top-16 left-[-7rem] h-44 w-[26rem] rounded-[50%] bg-white sm:left-[-5rem] lg:left-[-6rem] lg:w-[21rem]"
       />
       <div className="container relative z-10 flex h-16 items-center justify-between gap-3 sm:h-20">
         <Logo variant="dark" className="pt-1" />

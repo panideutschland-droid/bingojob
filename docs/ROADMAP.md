@@ -19,10 +19,16 @@
 - Footer (logo, Hexfox.media line, Impressum/Datenschutz)
 - shadcn/ui primitives needed: button, input, select, badge, card, sheet
 
-## Phase 3 – Job search & detail
-- `/jobs` with filters, sorting, pagination
-- `/jobs/[slug]` detail page + similar jobs + JobPosting JSON-LD
-- Demo seed data (clearly marked)
+## Phase 3 – Job search & detail ✅ (+ Talentpool differentiator)
+- `/jobs` with filters (keyword, Ort, Umkreis, Kategorie, Arbeitszeit,
+  Homeoffice), sorting, pagination — demo data, clearly marked
+- `/jobs/[slug]` SSG detail page + similar jobs + JobPosting JSON-LD
+- `/talente` — reverse marketplace: anonymized talent profiles with
+  skills, certificates count, availability; "Profil anfragen" flow;
+  privacy notice (full profiles only for verified employers)
+- Schema: `Credential` model (certificates/proofs), `ProfileVisibility`
+  (PRIVATE/ANONYMOUS/PUBLIC), FileKind.CERTIFICATE
+- Homepage: "Für Jobsuchende" banner (get found vs. search)
 
 ## Phase 4 – Auth & registration
 - Auth.js credentials provider, JWT sessions
