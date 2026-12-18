@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Briefcase, ChevronDown, MapPin, Search, ShieldCheck } from "lucide-react";
 import { TalentCard } from "@/components/talents/talent-card";
-import { DEMO_TALENTS, EMPLOYMENT_TYPES } from "@/lib/demo-data";
-import { getDictionary } from "@/i18n/server";
+import { EMPLOYMENT_TYPES } from "@/lib/demo-data";
+import { getTalents } from "@/lib/data";
+import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDictionary();
@@ -18,12 +19,14 @@ export default async function TalentePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const d = await getDictionary();
+  const locale = await getLocale();
+  const allTalents = await getTalents(locale);
   const sp = await searchParams;
   const q = String(sp.q ?? "").trim().toLowerCase();
   const ort = String(sp.ort ?? "").trim().toLowerCase();
   const typ = String(sp.typ ?? "");
 
-  const results = DEMO_TALENTS.filter((t) => {
+  const results = allTalents.filter((t) => {
     if (q) {
       const haystack = [t.headline, ...t.skills].join(" ").toLowerCase();
       if (!haystack.includes(q)) return false;

@@ -37,3 +37,4 @@ next-env.d.ts
 
 # design references (contain private info)
 /docs/design/
+.pgdata/

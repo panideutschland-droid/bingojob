@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Briefcase, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { JobCard } from "@/components/job-card";
-import { DEMO_CATEGORIES, DEMO_JOBS, EMPLOYMENT_TYPES, RADIUS_OPTIONS } from "@/lib/demo-data";
-import { getDictionary } from "@/i18n/server";
+import { EMPLOYMENT_TYPES, RADIUS_OPTIONS } from "@/lib/demo-data";
+import { getCategories, getJobs } from "@/lib/data";
+import { getDictionary, getLocale } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDictionary();
@@ -21,6 +22,11 @@ export default async function JobsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const d = await getDictionary();
+  const locale = await getLocale();
+  const [allJobs, categories] = await Promise.all([
+    getJobs(locale),
+    getCategories(),
+  ]);
   const sp = await searchParams;
   const q = String(sp.q ?? "").trim().toLowerCase();
   const ort = String(sp.ort ?? "").trim().toLowerCase();
@@ -31,7 +37,7 @@ export default async function JobsPage({
   const sort = String(sp.sort ?? "neu");
   const seite = Math.max(1, parseInt(String(sp.seite ?? "1"), 10) || 1);
 
-  let results = DEMO_JOBS.filter((job) => {
+  let results = allJobs.filter((job) => {
     if (q) {
       const haystack = [job.title, job.company, ...job.skills].join(" ").toLowerCase();
       if (!haystack.includes(q)) return false;
@@ -105,7 +111,7 @@ export default async function JobsPage({
             <label className={fieldCls}>
               <select name="kategorie" defaultValue={kategorie} className="w-full appearance-none bg-transparent text-sm outline-none">
                 <option value="">{d.jobsPage.allCategories}</option>
-                {DEMO_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c.slug} value={c.name}>{c.name}</option>
                 ))}
               </select>

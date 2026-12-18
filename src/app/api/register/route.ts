@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
+import { createHash } from "crypto";
+import { prisma } from "@/lib/db";
+import { hashPassword } from "@/lib/password";
 import { registerSchemaFor } from "@/lib/validation/register";
 import { apiMessages } from "@/lib/validation/messages";
 import { getDictionary, getLocale } from "@/i18n/server";
 import { createVerificationToken, verificationUrl } from "@/lib/verification";
 import { buildConsentPdf, type GrantedConsent } from "@/lib/consent-pdf";
 import { sendMail, verificationEmailHtml } from "@/lib/email";
+import { CONSENT_VERSION } from "@/lib/legal";
 
 const CV_TYPES = [
   "application/pdf",
@@ -77,22 +81,127 @@ export async function POST(request: Request) {
   // the PDF attached to the verification email (and, once the DB is
   // wired, into ConsentRecord rows for the GDPR audit trail)
   const consents: GrantedConsent[] = [
-    { label: `${d.legal.datenschutz} & ${d.legal.agb}`, text: d.legal.termsPrivacy, granted: true },
+    { type: "TERMS_PRIVACY", label: `${d.legal.datenschutz} & ${d.legal.agb}`, text: d.legal.termsPrivacy, granted: true },
     data.role === "seeker"
-      ? { label: "Talentprofil", text: d.legal.talentPublic, granted: true }
-      : { label: "Unternehmensprofil", text: d.legal.companyPublic, granted: true },
-    { label: "Newsletter", text: d.legal.newsletter, granted: data.consentNewsletter === true },
+      ? { type: "TALENT_PUBLIC" as const, label: "Talentprofil", text: d.legal.talentPublic, granted: true }
+      : { type: "COMPANY_PUBLIC" as const, label: "Unternehmensprofil", text: d.legal.companyPublic, granted: true },
+    { type: "NEWSLETTER", label: "Newsletter", text: d.legal.newsletter, granted: data.consentNewsletter === true },
   ];
   if (data.role === "seeker") {
     consents.push({
+      type: "FORWARDING",
       label: locale === "en" ? "Forwarding to companies" : "Weitergabe an Unternehmen",
       text: d.legal.forwarding,
       granted: data.consentForwarding === true,
     });
   }
 
-  // Phase 4: create User (status=PENDING_VERIFICATION) + profile in DB,
-  // store ConsentRecord rows with timestamp + CONSENT_VERSION.
+  // Persist: User starts as PENDING_VERIFICATION – email confirmation
+  // flips to PENDING_APPROVAL, admin review flips to APPROVED.
+  try {
+    const existing = await prisma.user.findUnique({
+      where: { email: data.email },
+    });
+    if (existing) {
+      return NextResponse.json(
+        { error: e.checkInput, fieldErrors: { email: [e.emailTaken] } },
+        { status: 422 }
+      );
+    }
+
+    const user = await prisma.user.create({
+      data: {
+        email: data.email,
+        passwordHash: hashPassword(data.password),
+        name:
+          data.role === "seeker"
+            ? `${data.firstName} ${data.lastName}`
+            : data.companyName,
+        role: data.role === "seeker" ? "JOB_SEEKER" : "EMPLOYER",
+        status: "PENDING_VERIFICATION",
+        locale,
+        ...(data.role === "seeker"
+          ? {
+              seekerProfile: {
+                create: {
+                  firstName: data.firstName,
+                  lastName: data.lastName,
+                  birthDate: data.birthDate
+                    ? new Date(data.birthDate)
+                    : null,
+                  gender:
+                    data.gender === "maennlich"
+                      ? "MAENNLICH"
+                      : data.gender === "weiblich"
+                        ? "WEIBLICH"
+                        : data.gender === "divers"
+                          ? "DIVERS"
+                          : data.gender === "keine-angabe"
+                            ? "KEINE_ANGABE"
+                            : null,
+                  headline: data.headline,
+                  city: data.city,
+                  desiredJobTypes: data.desiredJobTypes.map((t) =>
+                    t.toUpperCase()
+                  ) as ("VOLLZEIT" | "TEILZEIT" | "MINIJOB")[],
+                  skills: data.skills
+                    .split(",")
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                  remotePreferred: data.remotePreferred === true,
+                  newsletterOptIn: data.consentNewsletter === true,
+                  forwardingConsent: data.consentForwarding === true,
+                },
+              },
+            }
+          : {
+              employerProfile: {
+                create: {
+                  newsletterOptIn: data.consentNewsletter === true,
+                  company: {
+                    create: {
+                      name: data.companyName,
+                      slug:
+                        data.companyName
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-|-$/g, "") +
+                        "-" +
+                        Date.now().toString(36),
+                      city: data.city,
+                    },
+                  },
+                },
+              },
+            }),
+      },
+    });
+
+    // GDPR audit trail – one row per consent text shown
+    const ipHash = createHash("sha256")
+      .update(request.headers.get("x-forwarded-for") ?? "")
+      .digest("hex")
+      .slice(0, 16);
+    const ua = request.headers.get("user-agent") ?? null;
+    await prisma.consentRecord.createMany({
+      data: consents
+        .filter((c) => c.granted)
+        .map((c) => ({
+          userId: user.id,
+          email: data.email,
+          type: c.type,
+          textVersion: CONSENT_VERSION,
+          text: c.text,
+          locale,
+          ipHash,
+          userAgent: ua,
+        })),
+    });
+  } catch (err) {
+    // dev without running DB: keep the demo flow alive
+    console.error("DB persistence skipped:", err);
+  }
+
   const token = createVerificationToken(data.email);
   const verifyUrl = verificationUrl(token);
   const pdf = await buildConsentPdf({

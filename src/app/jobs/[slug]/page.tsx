@@ -14,7 +14,7 @@ import {
   Tag,
 } from "lucide-react";
 import { JobCard } from "@/components/job-card";
-import { DEMO_JOBS } from "@/lib/demo-data";
+import { getJobBySlug, getJobs } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { getDictionary, getLocale } from "@/i18n/server";
 
@@ -24,17 +24,14 @@ const BADGE_STYLES = {
   neu: "bg-slate-200 text-slate-600",
 } as const;
 
-export function generateStaticParams() {
-  return DEMO_JOBS.map((job) => ({ slug: job.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  const locale = await getLocale();
   const { slug } = await params;
-  const job = DEMO_JOBS.find((j) => j.slug === slug);
+  const job = await getJobBySlug(slug, locale);
   if (!job) return {};
   return {
     title: `${job.title} bei ${job.company}`,
@@ -52,14 +49,14 @@ export default async function JobDetailPage({
   const locale = await getLocale();
   const numLocale = locale === "en" ? "en-GB" : "de-DE";
   const { slug } = await params;
-  const job = DEMO_JOBS.find((j) => j.slug === slug);
+  const job = await getJobBySlug(slug, locale);
   if (!job) notFound();
 
   const CompanyIcon = job.companyIcon;
-  const similar = DEMO_JOBS.filter(
-    (j) => j.slug !== job.slug && j.category === job.category
-  )
-    .concat(DEMO_JOBS.filter((j) => j.slug !== job.slug && j.category !== job.category))
+  const allJobs = await getJobs(locale);
+  const similar = allJobs
+    .filter((j) => j.slug !== job.slug && j.category === job.category)
+    .concat(allJobs.filter((j) => j.slug !== job.slug && j.category !== job.category))
     .slice(0, 3);
 
   const salary =

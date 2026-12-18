@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { DEMO_JOBS } from "@/lib/demo-data";
+import type { DemoJob } from "@/lib/demo-data";
 import { JobCard } from "@/components/job-card";
 import { SectionHeading } from "@/components/section-heading";
 import { useLocale } from "@/i18n/locale-provider";
 
-export function TopJobs() {
+export function TopJobs({ jobs }: { jobs: DemoJob[] }) {
   const { d } = useLocale();
-  const featured = DEMO_JOBS.slice(0, 3);
+  const featured = jobs.slice(0, 3);
 
   return (
     <section className="container py-8">

@@ -10,6 +10,13 @@ import {
 import type { Locale } from "@/i18n/dictionaries";
 
 export interface GrantedConsent {
+  type:
+    | "TERMS_PRIVACY"
+    | "TALENT_PUBLIC"
+    | "COMPANY_PUBLIC"
+    | "JOB_AD_PUBLIC"
+    | "NEWSLETTER"
+    | "FORWARDING";
   label: string; // e.g. "Datenschutz & AGB"
   text: string;
   granted: boolean;
