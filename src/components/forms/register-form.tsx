@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BriefcaseBusiness, CheckCircle2, UserRound } from "lucide-react";
+import { BriefcaseBusiness, CheckCircle2, FileCheck2, Upload, UserRound } from "lucide-react";
 import { ConsentCheckbox } from "@/components/forms/consent-checkbox";
 import {
   CONSENT_COMPANY_PUBLIC,
@@ -23,22 +23,21 @@ type Status =
 
 export function RegisterForm() {
   const [role, setRole] = useState<Role>("seeker");
+  const [cvName, setCvName] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "sending" });
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    const res = await fetch("/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role, ...data }),
-    });
+    const fd = new FormData(form);
+    fd.set("role", role);
+    const res = await fetch("/api/register", { method: "POST", body: fd });
     const json = await res.json();
     if (res.ok) {
       setStatus({ kind: "success", message: json.message });
       form.reset();
+      setCvName("");
     } else {
       setStatus({ kind: "error", message: json.error, fieldErrors: json.fieldErrors });
     }
@@ -124,6 +123,27 @@ export function RegisterForm() {
               {first("skills") && <p className="mt-1 text-xs text-destructive">{first("skills")}</p>}
               <p className="mt-1 text-[0.65rem] text-muted-foreground">
                 Fähigkeiten mit Komma trennen. Nachweise/Zertifikate können Sie später im Profil hochladen.
+              </p>
+            </div>
+            {/* Lebenslauf upload */}
+            <div className="sm:col-span-2">
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-input bg-white px-3.5 py-3 text-sm text-foreground/80 transition-colors hover:border-brand-orange">
+                <Upload className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate">
+                  {cvName || "Lebenslauf hochladen (PDF, DOC, DOCX – max. 5 MB)"}
+                </span>
+                {cvName && <FileCheck2 className="h-4 w-4 shrink-0 text-brand-green" />}
+                <input
+                  type="file"
+                  name="lebenslauf"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="sr-only"
+                  onChange={(e) => setCvName(e.target.files?.[0]?.name ?? "")}
+                />
+              </label>
+              {first("lebenslauf") && <p className="mt-1 text-xs text-destructive">{first("lebenslauf")}</p>}
+              <p className="mt-1 text-[0.65rem] text-muted-foreground">
+                Optional. Ihr Lebenslauf wird nur mit Ihrer Einwilligung an verifizierte Unternehmen weitergegeben.
               </p>
             </div>
           </>
