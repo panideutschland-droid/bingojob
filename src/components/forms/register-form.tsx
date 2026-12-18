@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BriefcaseBusiness, CheckCircle2, FileCheck2, Upload, UserRound } from "lucide-react";
+import { BriefcaseBusiness, Check, CheckCircle2, FileCheck2, Upload, UserRound } from "lucide-react";
 import { ConsentCheckbox } from "@/components/forms/consent-checkbox";
 import { EMPLOYMENT_TYPES } from "@/lib/demo-data";
+import { formatPrice, priceFor, type BillingCycle } from "@/lib/pricing";
 import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
@@ -19,8 +20,10 @@ type Status =
   | { kind: "error"; message: string; fieldErrors?: Record<string, string[]> };
 
 export function RegisterForm() {
-  const { d } = useLocale();
+  const { d, locale } = useLocale();
   const [role, setRole] = useState<Role>("seeker");
+  const [plan, setPlan] = useState<string>("free");
+  const [cycle, setCycle] = useState<BillingCycle>(1);
   const [cvName, setCvName] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -30,6 +33,8 @@ export function RegisterForm() {
     const form = e.currentTarget;
     const fd = new FormData(form);
     fd.set("role", role);
+    fd.set("plan", plan);
+    fd.set("billingCycle", String(cycle));
     const res = await fetch("/api/register", { method: "POST", body: fd });
     const json = await res.json();
     if (res.ok) {
@@ -65,7 +70,10 @@ export function RegisterForm() {
       <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1.5">
         <button
           type="button"
-          onClick={() => setRole("seeker")}
+          onClick={() => {
+            setRole("seeker");
+            setPlan("free");
+          }}
           className={cn(
             "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-colors sm:text-sm",
             role === "seeker" ? "bg-white text-navy shadow" : "text-muted-foreground hover:text-foreground"
@@ -76,7 +84,10 @@ export function RegisterForm() {
         </button>
         <button
           type="button"
-          onClick={() => setRole("employer")}
+          onClick={() => {
+            setRole("employer");
+            setPlan("basis");
+          }}
           className={cn(
             "flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-colors sm:text-sm",
             role === "employer" ? "bg-white text-navy shadow" : "text-muted-foreground hover:text-foreground"
@@ -85,6 +96,122 @@ export function RegisterForm() {
           <BriefcaseBusiness className="h-4 w-4" />
           {d.register.employerTab}
         </button>
+      </div>
+
+      {/* plan selection */}
+      <div className="mt-5">
+        <p className="mb-1.5 text-xs font-semibold text-foreground/70">
+          {d.plans.title}
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(role === "seeker"
+            ? ([
+                {
+                  id: "free",
+                  name: d.plans.seeker.freeName,
+                  features: d.plans.seeker.freeFeatures,
+                },
+                {
+                  id: "pro",
+                  name: d.plans.seeker.proName,
+                  features: d.plans.seeker.proFeatures,
+                },
+              ] as const)
+            : ([
+                {
+                  id: "basis",
+                  name: d.plans.employer.basisName,
+                  features: d.plans.employer.basisFeatures,
+                },
+                {
+                  id: "pro",
+                  name: d.plans.employer.proName,
+                  features: d.plans.employer.proFeatures,
+                },
+              ] as const)
+          ).map((p) => {
+            const price = priceFor(role, p.id, cycle);
+            const free = price === 0;
+            return (
+              <label key={p.id} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="planRadio"
+                  checked={plan === p.id}
+                  onChange={() => setPlan(p.id)}
+                  className="peer sr-only"
+                />
+                <span
+                  className={cn(
+                    "block h-full rounded-xl border p-3.5 transition-colors peer-checked:border-brand-orange peer-checked:bg-orange-50/60 peer-checked:ring-2 peer-checked:ring-brand-orange/20",
+                    "border-input bg-white"
+                  )}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-navy">{p.name}</span>
+                    {free ? (
+                      <span className="text-sm font-bold text-brand-green">
+                        {d.plans.seeker.freePrice}
+                      </span>
+                    ) : (
+                      <span className="text-sm font-bold text-brand-orange">
+                        {formatPrice(price, locale)}
+                        <span className="text-[0.65rem] font-normal text-muted-foreground">
+                          {" "}
+                          {d.plans.perCycle(cycle)}
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                  {!free && (
+                    <span className="mt-1 inline-block rounded-full bg-brand-green/10 px-2 py-0.5 text-[0.65rem] font-semibold text-brand-green">
+                      {d.plans.freeBadge}
+                    </span>
+                  )}
+                  <span className="mt-2 block space-y-1">
+                    {p.features.map((f) => (
+                      <span
+                        key={f}
+                        className="flex items-start gap-1.5 text-[0.7rem] leading-snug text-foreground/75"
+                      >
+                        <Check className="mt-0.5 h-3 w-3 shrink-0 text-brand-green" />
+                        {f}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+
+        {priceFor(role, plan, cycle) > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-muted/60 p-3">
+            <label
+              htmlFor="billingCycle"
+              className="text-xs font-semibold text-foreground/70"
+            >
+              {d.plans.cycleLabel}:
+            </label>
+            <select
+              id="billingCycle"
+              value={cycle}
+              onChange={(e) => setCycle(Number(e.target.value) as BillingCycle)}
+              className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-brand-orange"
+            >
+              <option value={1}>{d.plans.cycle1}</option>
+              <option value={2}>{d.plans.cycle2}</option>
+              <option value={3}>{d.plans.cycle3}</option>
+            </select>
+            <span className="text-xs text-muted-foreground">
+              {formatPrice(priceFor(role, plan, cycle), locale)}{" "}
+              {d.plans.perCycle(cycle)}
+            </span>
+          </div>
+        )}
+        <p className="mt-2 text-[0.65rem] text-muted-foreground">
+          {d.plans.note}
+        </p>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">

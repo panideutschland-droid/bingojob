@@ -15,6 +15,11 @@ function buildSchemas(e: ApiMessages) {
     { error: e.consentRequired }
   );
 
+  const billingCycle = z
+    .union([z.literal("1"), z.literal("2"), z.literal("3")])
+    .optional()
+    .transform((v) => (v ? (Number(v) as 1 | 2 | 3) : 1));
+
   const baseFields = {
     email: z.string().email(e.email),
     password: z.string().min(8, e.passwordMin),
@@ -23,6 +28,8 @@ function buildSchemas(e: ApiMessages) {
   const seekerRegisterSchema = z.object({
     role: z.literal("seeker"),
     ...baseFields,
+    plan: z.enum(["free", "pro"]).optional().default("free"),
+    billingCycle,
     firstName: z.string().min(1, e.firstName),
     lastName: z.string().min(1, e.lastName),
     birthDate: z
@@ -55,6 +62,8 @@ function buildSchemas(e: ApiMessages) {
     companyName: z.string().min(2, e.companyName),
     contactName: z.string().min(2, e.contactName),
     city: z.string().min(1, e.companyCity),
+    plan: z.enum(["basis", "pro"]).optional().default("basis"),
+    billingCycle,
     consentTerms: consentTrue,
     consentCompanyPublic: consentTrue,
     consentNewsletter: checkboxBool,

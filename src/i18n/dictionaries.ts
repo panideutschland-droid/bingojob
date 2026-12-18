@@ -66,6 +66,47 @@ const de = {
     Teilzeit: "Teilzeit",
     Minijob: "Minijob",
   } as Record<string, string>,
+  plans: {
+    title: "Ihr Tarif",
+    freeBadge: "1. Monat kostenlos",
+    perMonth: "/Monat",
+    perCycle: (months: number) =>
+      months === 1 ? "monatlich" : `alle ${months} Monate`,
+    cycleLabel: "Verlängerung",
+    cycle1: "Monatlich",
+    cycle2: "Alle 2 Monate (−15 %)",
+    cycle3: "Alle 3 Monate (−21 %)",
+    seeker: {
+      freeName: "Basis",
+      freePrice: "Kostenlos",
+      freeFeatures: [
+        "Anonymisiertes Talentprofil",
+        "Im Talentpool für Unternehmen sichtbar",
+        "Lebenslauf & Nachweise hochladen",
+      ],
+      proName: "Pro",
+      proFeatures: [
+        "Alles aus Basis",
+        "Pro-Badge & höheres Ranking im Talentpool",
+        "Priorität bei Unternehmens-Anfragen",
+      ],
+    },
+    employer: {
+      basisName: "Basis",
+      basisFeatures: [
+        "1 aktive Stellenanzeige",
+        "Zugang zur Talentpool-Suche",
+        "Standard-Platzierung in den Ergebnissen",
+      ],
+      proName: "Pro",
+      proFeatures: [
+        "Alles aus Basis",
+        "Platzierung auf der Startseite („Top-Jobs“)",
+        "Hervorgehobene Anzeige & Firmenlogo",
+      ],
+    },
+    note: "Preise inkl. MwSt. Jederzeit kündbar – Laufzeit endet automatisch.",
+  },
   jobsPage: {
     title: "Jobs finden",
     intro:
@@ -291,6 +332,47 @@ const en: typeof de = {
     Teilzeit: "Part-time",
     Minijob: "Mini-job",
   } as Record<string, string>,
+  plans: {
+    title: "Your plan",
+    freeBadge: "1st month free",
+    perMonth: "/month",
+    perCycle: (months: number) =>
+      months === 1 ? "monthly" : `every ${months} months`,
+    cycleLabel: "Renewal",
+    cycle1: "Monthly",
+    cycle2: "Every 2 months (−15 %)",
+    cycle3: "Every 3 months (−21 %)",
+    seeker: {
+      freeName: "Basic",
+      freePrice: "Free",
+      freeFeatures: [
+        "Anonymised talent profile",
+        "Visible to companies in the talent pool",
+        "Upload résumé & certificates",
+      ],
+      proName: "Pro",
+      proFeatures: [
+        "Everything in Basic",
+        "Pro badge & higher ranking in the talent pool",
+        "Priority for company enquiries",
+      ],
+    },
+    employer: {
+      basisName: "Basic",
+      basisFeatures: [
+        "1 active job listing",
+        "Access to talent-pool search",
+        "Standard placement in results",
+      ],
+      proName: "Pro",
+      proFeatures: [
+        "Everything in Basic",
+        "Placement on the homepage (“Top Jobs”)",
+        "Highlighted listing & company logo",
+      ],
+    },
+    note: "Prices incl. VAT. Cancel anytime – the term ends automatically.",
+  },
   jobsPage: {
     title: "Find jobs",
     intro:

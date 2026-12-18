@@ -151,6 +151,8 @@ export async function POST(request: Request) {
                   remotePreferred: data.remotePreferred === true,
                   newsletterOptIn: data.consentNewsletter === true,
                   forwardingConsent: data.consentForwarding === true,
+                  planTier: data.plan === "pro" ? "PRO" : "FREE",
+                  billingCycleMonths: data.billingCycle,
                 },
               },
             }
@@ -158,6 +160,8 @@ export async function POST(request: Request) {
               employerProfile: {
                 create: {
                   newsletterOptIn: data.consentNewsletter === true,
+                  planTier: data.plan === "pro" ? "PRO" : "BASIS",
+                  billingCycleMonths: data.billingCycle,
                   company: {
                     create: {
                       name: data.companyName,
