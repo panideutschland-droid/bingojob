@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* BinGoJob brand palette
+       Navy #0B1733  -> hsl(224 65% 12%)
+       Dark navy #152747 -> hsl(218 54% 18%)
+       Orange #FF6900 -> hsl(25 100% 50%)
+       Background #F5F7FA -> hsl(215 33% 97%)
+       Text #18243A -> hsl(222 41% 16%)
+       Success #20B486 -> hsl(162 70% 42%)
+    */
+    --background: 215 33% 97%;
+    --foreground: 222 41% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 41% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 41% 16%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 224 65% 12%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 215 25% 94%;
+    --muted-foreground: 221 20% 42%;
+    --accent: 25 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 162 70% 42%;
+    --success-foreground: 0 0% 100%;
+    --border: 218 25% 90%;
+    --input: 218 25% 90%;
+    --ring: 25 100% 50%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

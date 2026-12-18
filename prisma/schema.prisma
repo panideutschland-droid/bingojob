@@ -1,0 +1,410 @@
+// BinGoJob – database schema proposal (Phase 1)
+// PostgreSQL via Prisma ORM. Review/adjust before first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  EMPLOYER
+  JOB_SEEKER
+}
+
+enum CompanyVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum EmploymentType {
+  VOLLZEIT
+  TEILZEIT
+  MINIJOB
+  FREELANCE
+  AUSBILDUNG
+  PRAKTIKUM
+}
+
+enum ExperienceLevel {
+  ENTRY
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+}
+
+enum JobStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  CLOSED
+  REJECTED
+}
+
+enum ApplicationMethod {
+  INTERNAL       // apply on BinGoJob
+  EXTERNAL_URL   // redirect to employer site
+  EMAIL          // apply via e-mail
+}
+
+enum ApplicationStatus {
+  RECEIVED
+  UNDER_REVIEW
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum FileKind {
+  CV
+  COMPANY_LOGO
+  AVATAR
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+// ---------------------------------------------------------------
+// Auth & users  (Auth.js / next-auth compatible)
+// ---------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?   // null when OAuth-only
+  name          String?
+  image         String?
+  role          Role      @default(JOB_SEEKER)
+  emailVerified DateTime?
+  isActive      Boolean   @default(true)
+  locale        String    @default("de")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime? // soft delete for GDPR workflow
+
+  accounts        Account[]
+  sessions        Session[]
+  seekerProfile   JobSeekerProfile?
+  employerProfile EmployerProfile?
+  savedJobs       SavedJob[]
+  applications    Application[]
+  uploadedFiles   StoredFile[]
+  reports         Report[]
+
+  @@map("users")
+}
+
+// Auth.js adapter tables (kept for OAuth compatibility;
+// sessions may use JWT strategy, then Session stays unused)
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ---------------------------------------------------------------
+// Job seeker
+// ---------------------------------------------------------------
+
+model JobSeekerProfile {
+  id              String           @id @default(cuid())
+  userId          String           @unique
+  firstName       String?
+  lastName        String?
+  phone           String?
+  city            String?
+  postalCode      String?
+  headline        String?
+  about           String?          @db.Text
+  skills          String[]
+  desiredJobTypes EmploymentType[]
+  remotePreferred Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experiences WorkExperience[]
+  educations  Education[]
+
+  @@map("job_seeker_profiles")
+}
+
+model WorkExperience {
+  id          String   @id @default(cuid())
+  profileId   String
+  jobTitle    String
+  company     String
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean  @default(false)
+  description String?  @db.Text
+
+  profile JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("work_experiences")
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  profileId   String
+  degree      String
+  institution String
+  startDate   DateTime?
+  endDate     DateTime?
+  description String?  @db.Text
+
+  profile JobSeekerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("educations")
+}
+
+// ---------------------------------------------------------------
+// Employer & company
+// ---------------------------------------------------------------
+
+model Company {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  description        String?  @db.Text
+  logoFileId         String?  @unique
+  website            String?
+  email              String?
+  phone              String?
+  street             String?
+  postalCode         String?
+  city               String?
+  country            String   @default("DE")
+  verificationStatus CompanyVerificationStatus @default(PENDING)
+  verificationNote   String?
+  verifiedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  logoFile StoredFile?        @relation("CompanyLogo", fields: [logoFileId], references: [id], onDelete: SetNull)
+  members  EmployerProfile[]
+  jobs     Job[]
+
+  @@map("companies")
+}
+
+model EmployerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  companyId String
+  position  String?  // role inside the company, e.g. "HR Manager"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("employer_profiles")
+}
+
+// ---------------------------------------------------------------
+// Jobs
+// ---------------------------------------------------------------
+
+model Category {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  slug      String  @unique
+  icon      String? // lucide icon name
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  jobs Job[]
+
+  @@map("categories")
+}
+
+model Job {
+  id                String            @id @default(cuid())
+  title             String
+  slug              String            @unique
+  description       String            @db.Text
+  requirements      String?           @db.Text
+  benefits          String?           @db.Text
+  companyId         String
+  categoryId        String?
+  city              String
+  postalCode        String?
+  country           String            @default("DE")
+  employmentType    EmploymentType
+  experienceLevel   ExperienceLevel?
+  remote            Boolean           @default(false)
+  salaryMin         Int?              // EUR / year, gross
+  salaryMax         Int?
+  salaryVisible     Boolean           @default(false)
+  skills            String[]
+  applicationMethod ApplicationMethod @default(INTERNAL)
+  externalUrl       String?
+  contactEmail      String?
+  status            JobStatus         @default(DRAFT)
+  featured          Boolean           @default(false)
+  publishedAt       DateTime?
+  expiresAt         DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  company      Company       @relation(fields: [companyId], references: [id])
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  applications Application[]
+  savedBy      SavedJob[]
+  reports      Report[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([city])
+  @@index([companyId])
+  @@map("jobs")
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@map("saved_jobs")
+}
+
+// ---------------------------------------------------------------
+// Applications
+// ---------------------------------------------------------------
+
+model Application {
+  id          String            @id @default(cuid())
+  jobId       String
+  seekerId    String
+  coverLetter String?           @db.Text
+  cvFileId    String?
+  status      ApplicationStatus @default(RECEIVED)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  job    Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker User               @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  cvFile StoredFile?        @relation("ApplicationCv", fields: [cvFileId], references: [id], onDelete: SetNull)
+  events ApplicationEvent[]
+
+  @@unique([jobId, seekerId])
+  @@index([seekerId])
+  @@index([jobId, status])
+  @@map("applications")
+}
+
+model ApplicationEvent {
+  id            String            @id @default(cuid())
+  applicationId String
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  note          String?
+  createdById   String?
+  createdAt     DateTime          @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@map("application_events")
+}
+
+// ---------------------------------------------------------------
+// Files, moderation, settings
+// ---------------------------------------------------------------
+
+// Tracks objects stored in S3; access granted via short-lived
+// signed URLs, never public for CVs.
+model StoredFile {
+  id        String   @id @default(cuid())
+  key       String   @unique // S3 object key
+  bucket    String
+  kind      FileKind
+  mimeType  String
+  sizeBytes Int
+  ownerId   String?
+  createdAt DateTime @default(now())
+
+  owner           User?         @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  companyAsLogo   Company?      @relation("CompanyLogo")
+  applicationAsCv Application[] @relation("ApplicationCv")
+
+  @@map("stored_files")
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String?
+  jobId      String?
+  reason     String
+  details    String?      @db.Text
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+
+  reporter User? @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  job      Job?  @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@map("reports")
+}
+
+// Key/value site settings managed from the admin dashboard
+// (homepage texts, contact info, feature flags, ...).
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
