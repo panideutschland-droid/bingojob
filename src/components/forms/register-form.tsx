@@ -232,6 +232,20 @@ export function RegisterForm() {
         )}
       </div>
 
+      {/* optional opt-ins – never required (GDPR: consent must be voluntary) */}
+      <div className="mt-3 space-y-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-input bg-white p-3.5 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50/50">
+          <input type="checkbox" name="consentNewsletter" value="true" className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF6900]" />
+          <span className="text-xs leading-relaxed text-foreground/80">{d.legal.newsletter}</span>
+        </label>
+        {role === "seeker" && (
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-input bg-white p-3.5 has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50/50">
+            <input type="checkbox" name="consentForwarding" value="true" className="mt-0.5 h-4 w-4 shrink-0 accent-[#FF6900]" />
+            <span className="text-xs leading-relaxed text-foreground/80">{d.legal.forwarding}</span>
+          </label>
+        )}
+      </div>
+
       {status.kind === "error" && !err && (
         <p role="alert" className="mt-3 text-sm font-medium text-destructive">
           {status.message}

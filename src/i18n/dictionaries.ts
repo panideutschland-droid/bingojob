@@ -1,6 +1,8 @@
 import {
   CONSENT_COMPANY_PUBLIC,
+  CONSENT_FORWARDING,
   CONSENT_JOB_AD_PUBLIC,
+  CONSENT_NEWSLETTER,
   CONSENT_TALENT_PUBLIC,
   CONSENT_TERMS_PRIVACY,
 } from "@/lib/legal";
@@ -177,7 +179,20 @@ const de = {
     already: "Bereits registriert?",
     successTitle: "Fast geschafft!",
     successNote:
-      "(Demo – die Registrierung mit E-Mail-Verifizierung folgt in Phase 4.)",
+      "Bitte prüfen Sie Ihr Postfach: Wir haben Ihnen eine E-Mail mit einem Bestätigungslink und Ihren Einwilligungen als PDF geschickt. Nach der Bestätigung wird Ihr Profil vom BinGoJob-Team geprüft und freigeschaltet.",
+  },
+  confirm: {
+    title: "E-Mail-Bestätigung",
+    verifying: "Ihre E-Mail-Adresse wird bestätigt …",
+    successTitle: "E-Mail-Adresse bestätigt!",
+    successText:
+      "Vielen Dank. Ihre Registrierung ist fast abgeschlossen: Ein Mitglied des BinGoJob-Teams prüft Ihr Profil nun manuell. Sobald es freigeschaltet ist, benachrichtigen wir Sie per E-Mail und Sie können sich anmelden.",
+    pendingTitle: "Warten auf Freigabe",
+    invalidTitle: "Link ungültig oder abgelaufen",
+    invalidText:
+      "Dieser Bestätigungslink ist ungültig oder abgelaufen. Bitte registrieren Sie sich erneut oder fordern Sie einen neuen Link an.",
+    backHome: "Zur Startseite",
+    goLogin: "Zum Login",
   },
   jobAd: {
     title: "Jobanzeige schalten",
@@ -200,6 +215,8 @@ const de = {
     talentPublic: CONSENT_TALENT_PUBLIC,
     companyPublic: CONSENT_COMPANY_PUBLIC,
     jobAdPublic: CONSENT_JOB_AD_PUBLIC,
+    newsletter: CONSENT_NEWSLETTER,
+    forwarding: CONSENT_FORWARDING,
     datenschutz: "Datenschutzerklärung",
     agb: "AGB",
     impressum: "Impressum",
@@ -386,7 +403,21 @@ const en: typeof de = {
     sending: "Sending …",
     already: "Already registered?",
     successTitle: "Almost done!",
-    successNote: "(Demo – registration with email verification follows in Phase 4.)",
+    successNote:
+      "Please check your inbox: we sent you an email with a confirmation link and your consents as a PDF. After confirming, your profile will be reviewed and activated by the BinGoJob team.",
+  },
+  confirm: {
+    title: "Email confirmation",
+    verifying: "Confirming your email address …",
+    successTitle: "Email address confirmed!",
+    successText:
+      "Thank you. Your registration is almost complete: a member of the BinGoJob team will now review your profile manually. As soon as it is approved, we will notify you by email and you can log in.",
+    pendingTitle: "Awaiting approval",
+    invalidTitle: "Link invalid or expired",
+    invalidText:
+      "This confirmation link is invalid or has expired. Please register again or request a new link.",
+    backHome: "Back to homepage",
+    goLogin: "Go to login",
   },
   jobAd: {
     title: "Post a job ad",
@@ -413,6 +444,10 @@ const en: typeof de = {
       "I agree that the company data (name, logo, description, location) may be publicly displayed on BinGoJob (bingowork.de) – a platform of Hexfox Media (hexfox.media) – in the company profile and in my job listings.",
     jobAdPublic:
       "I agree that the information entered in this job listing (title, description, company name and location) will be publicly displayed on BinGoJob (bingowork.de) – a platform of Hexfox Media (hexfox.media) – until I deactivate the listing or it expires. I confirm that I am authorized to publish this listing on behalf of the company.",
+    newsletter:
+      "I would like to receive the BinGoJob (bingowork.de) newsletter – a platform of Hexfox Media (hexfox.media) – with job offers, new talent profiles and tips by email. This consent is voluntary; I can withdraw it at any time via the unsubscribe link or at bingowork2022@gmail.com.",
+    forwarding:
+      "I agree that BinGoJob (bingowork.de) – a platform of Hexfox Media (hexfox.media) – may forward my talent profile and my job application requests to suitable verified companies and employers. This consent is voluntary and can be withdrawn at any time.",
     datenschutz: "Privacy Policy",
     agb: "Terms",
     impressum: "Legal Notice",

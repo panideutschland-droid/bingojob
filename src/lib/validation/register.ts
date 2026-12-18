@@ -45,6 +45,8 @@ function buildSchemas(e: ApiMessages) {
     remotePreferred: checkboxBool,
     consentTerms: consentTrue,
     consentPublicProfile: consentTrue,
+    consentNewsletter: checkboxBool,
+    consentForwarding: checkboxBool,
   });
 
   const employerRegisterSchema = z.object({
@@ -55,6 +57,7 @@ function buildSchemas(e: ApiMessages) {
     city: z.string().min(1, e.companyCity),
     consentTerms: consentTrue,
     consentCompanyPublic: consentTrue,
+    consentNewsletter: checkboxBool,
   });
 
   return z.discriminatedUnion("role", [

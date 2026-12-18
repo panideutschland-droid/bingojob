@@ -96,6 +96,26 @@ enum ReportStatus {
   DISMISSED
 }
 
+// Registration lifecycle: user must confirm their email
+// (double opt-in), then an admin approves the account before
+// any profile data becomes visible on the site.
+enum AccountStatus {
+  PENDING_VERIFICATION // registered, confirmation email sent
+  PENDING_APPROVAL     // email confirmed, waiting for admin review
+  APPROVED             // admin approved – account active
+  REJECTED             // admin rejected
+  SUSPENDED
+}
+
+enum ConsentType {
+  TERMS_PRIVACY
+  TALENT_PUBLIC
+  COMPANY_PUBLIC
+  JOB_AD_PUBLIC
+  NEWSLETTER
+  FORWARDING
+}
+
 // ---------------------------------------------------------------
 // Auth & users  (Auth.js / next-auth compatible)
 // ---------------------------------------------------------------
@@ -108,6 +128,9 @@ model User {
   image         String?
   role          Role      @default(JOB_SEEKER)
   emailVerified DateTime?
+  status        AccountStatus @default(PENDING_VERIFICATION)
+  approvedAt    DateTime?
+  approvedById  String?
   isActive      Boolean   @default(true)
   locale        String    @default("de")
   createdAt     DateTime  @default(now())
@@ -122,6 +145,7 @@ model User {
   applications    Application[]
   uploadedFiles   StoredFile[]
   reports         Report[]
+  consentRecords  ConsentRecord[]
 
   @@map("users")
 }
@@ -167,6 +191,28 @@ model VerificationToken {
   @@map("verification_tokens")
 }
 
+// GDPR audit trail – every opt-in the user granted, with the exact
+// text version, timestamp and request metadata.
+model ConsentRecord {
+  id          String      @id @default(cuid())
+  userId      String?
+  email       String      // stored even before userId exists
+  type        ConsentType
+  textVersion String      // e.g. "2026-02-v1"
+  text        String      @db.Text // exact wording shown to the user
+  locale      String      @default("de")
+  ipHash      String?     // hashed IP – proof without storing raw PII
+  userAgent   String?
+  grantedAt   DateTime    @default(now())
+  revokedAt   DateTime?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([userId])
+  @@map("consent_records")
+}
+
 // ---------------------------------------------------------------
 // Job seeker
 // ---------------------------------------------------------------
@@ -186,6 +232,9 @@ model JobSeekerProfile {
   skills          String[]
   desiredJobTypes EmploymentType[]
   remotePreferred Boolean          @default(false)
+  // optional marketing/sharing opt-ins (freiwillige Einwilligungen)
+  newsletterOptIn    Boolean       @default(false)
+  forwardingConsent  Boolean       @default(false)
   // talent-pool fields (reverse marketplace: employers find seekers)
   visibility      ProfileVisibility @default(ANONYMOUS)
   availableFrom   DateTime?
@@ -279,12 +328,13 @@ model Company {
 }
 
 model EmployerProfile {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  companyId String
-  position  String?  // role inside the company, e.g. "HR Manager"
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  companyId       String
+  position        String?  // role inside the company, e.g. "HR Manager"
+  newsletterOptIn Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)

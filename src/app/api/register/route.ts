@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { registerSchemaFor } from "@/lib/validation/register";
 import { apiMessages } from "@/lib/validation/messages";
-import { getLocale } from "@/i18n/server";
+import { getDictionary, getLocale } from "@/i18n/server";
+import { createVerificationToken, verificationUrl } from "@/lib/verification";
+import { buildConsentPdf, type GrantedConsent } from "@/lib/consent-pdf";
+import { sendMail, verificationEmailHtml } from "@/lib/email";
 
 const CV_TYPES = [
   "application/pdf",
@@ -10,10 +13,13 @@ const CV_TYPES = [
 ];
 const CV_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
-// Demo registration endpoint — validates server-side only.
-// Real persistence + Auth.js wiring lands in Phase 4.
+// Registration with double opt-in:
+// 1) validate + require legal consents
+// 2) send verification email incl. PDF of all granted consents
+// 3) after the user confirms, account waits for admin approval
 export async function POST(request: Request) {
   const locale = await getLocale();
+  const d = await getDictionary();
   const e = apiMessages(locale);
 
   let formData: FormData;
@@ -61,13 +67,56 @@ export async function POST(request: Request) {
     // Phase 5: upload to S3 (private bucket, StoredFile kind=CV),
     // link to JobSeekerProfile.cvFile
   }
+
   const name =
     data.role === "seeker"
       ? `${data.firstName} ${data.lastName.charAt(0)}.`
       : data.companyName;
 
-  // Phase 4: create User + profile in DB, send verification email,
-  // record consent timestamp + text version for GDPR audit trail.
+  // every consent shown to the user – required + optional – goes into
+  // the PDF attached to the verification email (and, once the DB is
+  // wired, into ConsentRecord rows for the GDPR audit trail)
+  const consents: GrantedConsent[] = [
+    { label: `${d.legal.datenschutz} & ${d.legal.agb}`, text: d.legal.termsPrivacy, granted: true },
+    data.role === "seeker"
+      ? { label: "Talentprofil", text: d.legal.talentPublic, granted: true }
+      : { label: "Unternehmensprofil", text: d.legal.companyPublic, granted: true },
+    { label: "Newsletter", text: d.legal.newsletter, granted: data.consentNewsletter === true },
+  ];
+  if (data.role === "seeker") {
+    consents.push({
+      label: locale === "en" ? "Forwarding to companies" : "Weitergabe an Unternehmen",
+      text: d.legal.forwarding,
+      granted: data.consentForwarding === true,
+    });
+  }
+
+  // Phase 4: create User (status=PENDING_VERIFICATION) + profile in DB,
+  // store ConsentRecord rows with timestamp + CONSENT_VERSION.
+  const token = createVerificationToken(data.email);
+  const verifyUrl = verificationUrl(token);
+  const pdf = await buildConsentPdf({
+    name,
+    email: data.email,
+    role: data.role,
+    locale,
+    consents,
+  });
+
+  await sendMail({
+    to: data.email,
+    subject:
+      locale === "en"
+        ? "BinGoJob – please confirm your email address"
+        : "BinGoJob – bitte E-Mail-Adresse bestätigen",
+    html: verificationEmailHtml({ name, verifyUrl, locale }),
+    attachments: [
+      { filename: `bingojob-einwilligungen-${locale}.pdf`, content: pdf },
+    ],
+  });
+
+  // TODO Phase 4: after email confirmation -> status PENDING_APPROVAL,
+  // admin review -> APPROVED, only then profile goes live.
   return NextResponse.json(
     { ok: true, message: e.registerSuccess(name) },
     { status: 201 }
