@@ -20,7 +20,7 @@ export async function getJobs(locale: Locale): Promise<DemoJob[]> {
     const jobs = await prisma.job.findMany({
       where: { status: "PUBLISHED" },
       include: { company: true, category: { select: { name: true } } },
-      orderBy: { publishedAt: "desc" },
+      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
     });
     if (jobs.length) return jobs.map((j) => jobToCard(j, locale));
   } catch {
@@ -97,6 +97,8 @@ export async function getTalents(locale: Locale): Promise<DemoTalent[]> {
         visibility: { not: "PRIVATE" },
         user: { status: "APPROVED", isActive: true },
       },
+      // Pro members rank first in the talent pool
+      orderBy: [{ planTier: "desc" }, { createdAt: "desc" }],
       include: {
         user: true,
         _count: { select: { credentials: true } },

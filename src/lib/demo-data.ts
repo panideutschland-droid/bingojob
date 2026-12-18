@@ -339,6 +339,7 @@ export interface DemoTalent {
   availability: string;
   desiredType: string;
   verified: boolean;
+  pro?: boolean; // Pro plan – boosted ranking + badge
 }
 
 export const DEMO_TALENTS: DemoTalent[] = [

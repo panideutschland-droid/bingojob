@@ -45,7 +45,7 @@ const JOBS = [
 ];
 
 const TALENTS = [
-  { email: "sara.m@demo.bingowork", firstName: "Sara", lastName: "Muster", name: "Sara M.", headline: "Softwareentwicklerin", city: "Berlin", remote: true, experienceYears: 6, skills: ["React", "TypeScript", "Node.js", "AWS"], certs: 3, availability: "Ab sofort", desired: ["VOLLZEIT"] },
+  { email: "sara.m@demo.bingowork", firstName: "Sara", lastName: "Muster", name: "Sara M.", headline: "Softwareentwicklerin", city: "Berlin", remote: true, experienceYears: 6, skills: ["React", "TypeScript", "Node.js", "AWS"], certs: 3, availability: "Ab sofort", desired: ["VOLLZEIT"], pro: true },
   { email: "mehdi.k@demo.bingowork", firstName: "Mehdi", lastName: "Karimi", name: "Mehdi K.", headline: "Pflegefachkraft", city: "München", remote: false, experienceYears: 8, skills: ["Altenpflege", "Demenzbetreuung", "Wundmanagement"], certs: 4, availability: "Ab 01.03.", desired: ["VOLLZEIT"] },
   { email: "jonas.s@demo.bingowork", firstName: "Jonas", lastName: "Schmidt", name: "Jonas S.", headline: "Elektroniker", city: "Köln", remote: false, experienceYears: 4, skills: ["E-Installation", "Smart Home", "KNX"], certs: 2, availability: "Ab sofort", desired: ["VOLLZEIT"] },
   { email: "laura.b@demo.bingowork", firstName: "Laura", lastName: "Becker", name: "Laura B.", headline: "Marketing Managerin", city: "Hamburg", remote: true, experienceYears: 5, skills: ["SEO", "Content Marketing", "Social Media", "GA4"], certs: 2, availability: "Teilzeit möglich", desired: ["TEILZEIT"] },
@@ -120,6 +120,7 @@ async function main() {
             visibility: "ANONYMOUS",
             experienceYears: t.experienceYears,
             about: `${t.experienceYears} Jahre Erfahrung • ${t.availability}`,
+            planTier: t.pro ? "PRO" : "FREE",
           },
         },
       },
@@ -131,6 +132,7 @@ async function main() {
       where: { id: pid },
       data: {
         experienceYears: t.experienceYears,
+        planTier: t.pro ? "PRO" : "FREE",
         skills: t.skills,
         headline: t.headline,
         city: t.city,

@@ -29,6 +29,11 @@ export function TalentCard({ talent }: { talent: DemoTalent }) {
                 aria-label={d.talentePage.verified}
               />
             )}
+            {talent.pro && (
+              <span className="rounded-full bg-brand-orange px-2 py-0.5 text-[0.6rem] font-extrabold uppercase tracking-wide text-white">
+                Pro
+              </span>
+            )}
           </p>
           <p className="text-sm font-semibold text-navy">{talent.headline}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

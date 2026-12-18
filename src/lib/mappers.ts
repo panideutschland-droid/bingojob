@@ -137,5 +137,6 @@ export function talentToCard(
     availability: avail,
     desiredType: typeLabel(profile.desiredJobTypes[0] ?? ""),
     verified: profile.user.status === "APPROVED",
+    pro: profile.planTier === "PRO",
   };
 }
