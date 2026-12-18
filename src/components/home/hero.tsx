@@ -92,11 +92,11 @@ export function Hero() {
         <div className="relative z-10 mt-6 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mt-8">
           {HERO_CHIPS.map((chip) => (
             <Link
-              key={chip}
-              href={`/jobs?kategorie=${encodeURIComponent(chip)}`}
+              key={chip.label}
+              href={`/jobs?kategorie=${encodeURIComponent(chip.category)}`}
               className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-navy shadow transition-colors hover:bg-muted"
             >
-              {chip}
+              {chip.label}
             </Link>
           ))}
         </div>

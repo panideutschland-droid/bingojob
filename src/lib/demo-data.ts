@@ -49,13 +49,15 @@ export const QUICK_FILTERS = [
   { label: "Minijob", value: "minijob" },
 ] as const;
 
-export const HERO_CHIPS = [
-  "IT & Software",
-  "Technik",
-  "Gesundheit",
-  "Vertrieb",
-  "Logistik",
-] as const;
+// label = text shown on the chip (as in the mockup)
+// category = actual category name used for filtering
+export const HERO_CHIPS: { label: string; category: string }[] = [
+  { label: "IT & Software", category: "IT & Digital" },
+  { label: "Technik", category: "Handwerk & Technik" },
+  { label: "Gesundheit", category: "Gesundheit & Pflege" },
+  { label: "Vertrieb", category: "Vertrieb" },
+  { label: "Logistik", category: "Logistik" },
+];
 
 export const RADIUS_OPTIONS = [
   { label: "+ 5 km", value: "5" },
