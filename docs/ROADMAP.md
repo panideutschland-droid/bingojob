@@ -7,7 +7,7 @@
 - `.env.example`, folder structure, architecture docs
 - `/api/health` endpoint, git init
 
-## Phase 2 – Design system & homepage
+## Phase 2 – Design system & homepage ✅
 - Header (logo, Registrieren, Login, hamburger)
 - Hero (navy bg, business photo, headline + orange subtitle)
 - Search card: keyword / location+PLZ / radius (5–100 km, Deutschlandweit)
