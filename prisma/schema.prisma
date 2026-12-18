@@ -83,6 +83,13 @@ enum ProfileVisibility {
   PUBLIC
 }
 
+enum Gender {
+  MAENNLICH
+  WEIBLICH
+  DIVERS
+  KEINE_ANGABE
+}
+
 enum ReportStatus {
   OPEN
   RESOLVED
@@ -169,6 +176,8 @@ model JobSeekerProfile {
   userId          String           @unique
   firstName       String?
   lastName        String?
+  birthDate       DateTime?
+  gender          Gender?
   phone           String?
   city            String?
   postalCode      String?

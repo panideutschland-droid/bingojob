@@ -18,9 +18,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Ungültige Anfrage." }, { status: 400 });
   }
 
-  const body = Object.fromEntries(
-    [...formData.entries()].filter(([key]) => key !== "lebenslauf")
+  const body: Record<string, unknown> = Object.fromEntries(
+    [...formData.entries()].filter(
+      ([key]) => key !== "lebenslauf" && key !== "desiredJobTypes"
+    )
   );
+  // multi-value checkbox group arrives as repeated keys
+  body.desiredJobTypes = formData.getAll("desiredJobTypes").map(String);
 
   const parsed = registerSchema.safeParse(body);
   if (!parsed.success) {

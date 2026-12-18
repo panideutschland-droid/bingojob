@@ -9,6 +9,7 @@ import {
   CONSENT_TALENT_PUBLIC,
   CONSENT_TERMS_PRIVACY,
 } from "@/lib/legal";
+import { EMPLOYMENT_TYPES } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
 
 const inputCls =
@@ -105,12 +106,48 @@ export function RegisterForm() {
               {first("headline") && <p className="mt-1 text-xs text-destructive">{first("headline")}</p>}
             </div>
             <div>
+              <label htmlFor="birthDate" className="mb-1 block text-xs font-semibold text-foreground/70">
+                Geburtsdatum
+              </label>
+              <input id="birthDate" type="date" name="birthDate" max={new Date().toISOString().slice(0, 10)} className={inputCls} />
+              {first("birthDate") && <p className="mt-1 text-xs text-destructive">{first("birthDate")}</p>}
+            </div>
+            <div>
+              <label htmlFor="gender" className="mb-1 block text-xs font-semibold text-foreground/70">
+                Geschlecht
+              </label>
+              <select id="gender" name="gender" className={inputCls}>
+                <option value="">Bitte wählen</option>
+                <option value="maennlich">männlich</option>
+                <option value="weiblich">weiblich</option>
+                <option value="divers">divers</option>
+                <option value="keine-angabe">keine Angabe</option>
+              </select>
+            </div>
+            <div>
               <input name="city" placeholder="Ort *" required className={inputCls} />
               {first("city") && <p className="mt-1 text-xs text-destructive">{first("city")}</p>}
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-input bg-white px-3.5">
               <input type="checkbox" name="remotePreferred" value="true" id="remote" className="h-4 w-4 accent-[#FF6900]" />
               <label htmlFor="remote" className="text-sm text-foreground/80">Homeoffice bevorzugt</label>
+            </div>
+            {/* desired employment types – multi select */}
+            <div className="sm:col-span-2">
+              <p className="mb-1.5 text-xs font-semibold text-foreground/70">
+                Gewünschte Arbeitszeit * <span className="font-normal text-muted-foreground">(Mehrfachauswahl möglich)</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {EMPLOYMENT_TYPES.map((t) => (
+                  <label key={t} className="cursor-pointer">
+                    <input type="checkbox" name="desiredJobTypes" value={t} className="peer sr-only" />
+                    <span className="inline-block rounded-full border border-input bg-white px-4 py-2 text-xs font-semibold text-foreground/70 peer-checked:border-brand-orange peer-checked:bg-orange-50 peer-checked:text-brand-orange">
+                      {t}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {first("desiredJobTypes") && <p className="mt-1 text-xs text-destructive">{first("desiredJobTypes")}</p>}
             </div>
             <div className="sm:col-span-2">
               <textarea

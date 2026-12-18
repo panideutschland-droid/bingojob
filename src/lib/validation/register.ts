@@ -21,8 +21,22 @@ export const seekerRegisterSchema = z.object({
   ...baseFields,
   firstName: z.string().min(1, "Bitte Ihren Vornamen angeben."),
   lastName: z.string().min(1, "Bitte Ihren Nachnamen angeben."),
+  birthDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Bitte ein gültiges Datum angeben.")
+    .refine((v) => {
+      const age = (Date.now() - new Date(v).getTime()) / 3.156e10;
+      return age >= 15 && age <= 100;
+    }, "Bitte ein gültiges Geburtsdatum angeben (mindestens 15 Jahre).")
+    .optional(),
+  gender: z
+    .enum(["maennlich", "weiblich", "divers", "keine-angabe"])
+    .optional(),
   headline: z.string().min(2, "Bitte Ihre Berufsbezeichnung angeben."),
   city: z.string().min(1, "Bitte Ihren Ort angeben."),
+  desiredJobTypes: z
+    .array(z.enum(["Vollzeit", "Teilzeit", "Minijob"]))
+    .min(1, "Bitte mindestens eine Arbeitszeit wählen."),
   skills: z.string().min(2, "Bitte mindestens eine Fähigkeit angeben."),
   remotePreferred: checkboxBool,
   consentTerms: consentTrue,
