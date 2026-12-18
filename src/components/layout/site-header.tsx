@@ -9,7 +9,7 @@ import { LocaleSwitcher } from "@/i18n/locale-switcher";
 import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader() {
+export function SiteHeader({ loggedIn = false }: { loggedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const { d } = useLocale();
 
@@ -47,18 +47,20 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
           <Link
-            href="/login"
+            href={loggedIn ? "/konto" : "/login"}
             className="hidden text-sm font-medium text-white/80 transition-colors hover:text-white sm:block"
           >
-            {d.nav.login}
+            {loggedIn ? d.nav.account : d.nav.login}
           </Link>
-          <Link
-            href="/registrieren"
-            className={cn(buttonVariants({ size: "sm" }), "sm:h-10 sm:px-5")}
-          >
-            <UserPlus />
-            {d.nav.register}
-          </Link>
+          {!loggedIn && (
+            <Link
+              href="/registrieren"
+              className={cn(buttonVariants({ size: "sm" }), "sm:h-10 sm:px-5")}
+            >
+              <UserPlus />
+              {d.nav.register}
+            </Link>
+          )}
           <button
             type="button"
             aria-label={open ? d.nav.menuClose : d.nav.menuOpen}
@@ -90,11 +92,11 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
-            href="/login"
+            href={loggedIn ? "/konto" : "/login"}
             onClick={() => setOpen(false)}
             className="py-3 text-sm font-medium text-brand-orange"
           >
-            {d.nav.login}
+            {loggedIn ? d.nav.account : d.nav.login}
           </Link>
         </nav>
       </div>

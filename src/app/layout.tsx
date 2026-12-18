@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { LocaleProvider } from "@/i18n/locale-provider";
 import { getLocale } from "@/i18n/server";
+import { getSessionUser } from "@/lib/session";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -41,11 +42,12 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
+  const user = await getSessionUser();
   return (
     <html lang={locale}>
       <body className={`${inter.variable} ${poppins.variable} font-sans`}>
         <LocaleProvider initialLocale={locale}>
-          <SiteHeader />
+          <SiteHeader loggedIn={Boolean(user)} />
           <main className="min-h-[60vh]">{children}</main>
           <SiteFooter />
           <MobileNav />

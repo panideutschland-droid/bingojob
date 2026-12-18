@@ -28,6 +28,12 @@ const de = {
     `Willkommen bei BinGoJob, ${name}! Bitte bestätigen Sie Ihre E-Mail-Adresse – wir haben Ihnen einen Verifizierungslink geschickt.`,
   jobAdSuccess: (title: string) =>
     `Vielen Dank! Ihre Anzeige „${title}“ wurde eingereicht und wird nach kurzer Prüfung veröffentlicht.`,
+  loginInvalid: "E-Mail-Adresse oder Passwort ist falsch.",
+  loginVerifyFirst:
+    "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse – prüfen Sie Ihr Postfach.",
+  loginPendingApproval:
+    "Ihr Konto wartet noch auf die Freigabe durch das BinGoJob-Team.",
+  loginBlocked: "Dieses Konto wurde deaktiviert.",
 };
 
 const en: typeof de = {
@@ -58,6 +64,12 @@ const en: typeof de = {
     `Welcome to BinGoJob, ${name}! Please confirm your email address – we have sent you a verification link.`,
   jobAdSuccess: (title: string) =>
     `Thank you! Your listing "${title}" has been submitted and will be published after a short review.`,
+  loginInvalid: "Incorrect email address or password.",
+  loginVerifyFirst:
+    "Please confirm your email address first – check your inbox.",
+  loginPendingApproval:
+    "Your account is still waiting for approval by the BinGoJob team.",
+  loginBlocked: "This account has been deactivated.",
 };
 
 export type ApiMessages = typeof de;

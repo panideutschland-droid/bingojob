@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/page-placeholder";
+import { redirect } from "next/navigation";
+import { LoginForm } from "@/components/forms/login-form";
 import { getDictionary } from "@/i18n/server";
+import { getSessionUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const d = await getDictionary();
-  return { title: d.pages.login };
+  return { title: d.login.title };
 }
 
 export default async function LoginPage() {
-  const d = await getDictionary();
+  if (await getSessionUser()) redirect("/konto");
   return (
-    <PagePlaceholder title={d.pages.login}>
-      <p className="text-sm text-muted-foreground">{d.pages.comingPhase4}</p>
-    </PagePlaceholder>
+    <div className="container flex justify-center py-10 sm:py-16">
+      <LoginForm />
+    </div>
   );
 }
