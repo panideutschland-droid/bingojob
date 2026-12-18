@@ -1,38 +1,35 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { useLocale } from "@/i18n/locale-provider";
+import { cn } from "@/lib/utils";
 
 export function SeekerBanner() {
+  const { d } = useLocale();
+
   return (
-    <section className="container pb-8">
-      <div className="relative overflow-hidden rounded-2xl border border-brand-orange/30 bg-orange-50 shadow-sm">
-        <div className="relative z-10 max-w-[75%] p-5 sm:max-w-[60%] sm:p-7">
-          <div className="flex items-center gap-3">
-            <span className="rounded-lg bg-primary p-2 text-primary-foreground">
-              <Sparkles className="h-5 w-5" />
-            </span>
-            <h2 className="font-display text-base font-extrabold text-navy sm:text-lg">
-              Für Jobsuchende
-            </h2>
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-foreground/75 sm:text-sm">
-            Lassen Sie sich finden: Erstellen Sie Ihr Talentprofil mit Fähigkeiten
-            und Nachweisen – Unternehmen kommen auf Sie zu.
+    <section className="container py-8">
+      <div className="overflow-hidden rounded-2xl bg-brand-orange text-white">
+        <div className="max-w-lg p-6 sm:p-10">
+          <p className="font-display text-xs font-bold uppercase tracking-widest text-white/80">
+            {d.seekerBanner.title}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Link
-              href="/registrieren"
-              className="inline-flex items-center gap-2 rounded-lg bg-secondary px-4 py-2.5 text-xs font-bold text-secondary-foreground shadow transition-colors hover:bg-secondary/90 sm:text-sm"
-            >
-              Jetzt Talentprofil erstellen
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/talente"
-              className="text-xs font-bold text-brand-orange hover:underline sm:text-sm"
-            >
-              So funktioniert der Talentpool
-            </Link>
-          </div>
+          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+            {d.seekerBanner.headline}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-white/85">
+            {d.seekerBanner.text}
+          </p>
+          <Link
+            href="/registrieren"
+            className={cn(
+              buttonVariants(),
+              "mt-6 bg-white text-brand-orange hover:bg-white/90"
+            )}
+          >
+            {d.seekerBanner.cta}
+          </Link>
         </div>
       </div>
     </section>

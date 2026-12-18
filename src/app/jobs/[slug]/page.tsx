@@ -16,6 +16,7 @@ import {
 import { JobCard } from "@/components/job-card";
 import { DEMO_JOBS } from "@/lib/demo-data";
 import { cn } from "@/lib/utils";
+import { getDictionary, getLocale } from "@/i18n/server";
 
 const BADGE_STYLES = {
   top: "bg-orange-100 text-brand-orange",
@@ -47,6 +48,9 @@ export default async function JobDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const d = await getDictionary();
+  const locale = await getLocale();
+  const numLocale = locale === "en" ? "en-GB" : "de-DE";
   const { slug } = await params;
   const job = DEMO_JOBS.find((j) => j.slug === slug);
   if (!job) notFound();
@@ -60,7 +64,7 @@ export default async function JobDetailPage({
 
   const salary =
     job.salaryMin && job.salaryMax
-      ? `${job.salaryMin.toLocaleString("de-DE")} – ${job.salaryMax.toLocaleString("de-DE")} € / Jahr`
+      ? `${job.salaryMin.toLocaleString(numLocale)} – ${job.salaryMax.toLocaleString(numLocale)} ${d.jobDetail.salarySuffix}`
       : null;
 
   const jsonLd = {
@@ -96,7 +100,7 @@ export default async function JobDetailPage({
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/70 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Zurück zur Suche
+            {d.jobDetail.back}
           </Link>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {job.badge && (
@@ -105,7 +109,7 @@ export default async function JobDetailPage({
               </span>
             )}
             <span className="rounded bg-white/10 px-1.5 py-0.5 text-[0.65rem] uppercase text-white/70">
-              Demo-Anzeige
+              {d.common.demoAd}
             </span>
           </div>
           <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight text-white sm:text-3xl">
@@ -121,7 +125,7 @@ export default async function JobDetailPage({
             </span>
             {job.remote && (
               <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-                <Home className="h-3.5 w-3.5" /> Homeoffice möglich
+                <Home className="h-3.5 w-3.5" /> {d.jobDetail.remoteOk}
               </span>
             )}
             <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
@@ -143,13 +147,13 @@ export default async function JobDetailPage({
         {/* main column */}
         <div>
           <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-base font-extrabold text-navy">Stellenbeschreibung</h2>
+            <h2 className="text-base font-extrabold text-navy">{d.jobDetail.description}</h2>
             {job.description.map((p, i) => (
               <p key={i} className="mt-3 text-sm leading-relaxed text-foreground/85">
                 {p}
               </p>
             ))}
-            <h3 className="mt-5 text-sm font-extrabold text-navy">Anforderungen</h3>
+            <h3 className="mt-5 text-sm font-extrabold text-navy">{d.jobDetail.requirements}</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
               {job.skills.map((s) => (
                 <li key={s} className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground/80">
@@ -161,17 +165,16 @@ export default async function JobDetailPage({
 
           {/* apply */}
           <div className="mt-4 rounded-xl border border-brand-orange/30 bg-orange-50 p-5">
-            <h2 className="text-base font-extrabold text-navy">Interesse?</h2>
+            <h2 className="text-base font-extrabold text-navy">{d.jobDetail.interest}</h2>
             <p className="mt-1 text-sm text-foreground/75">
-              Erstellen Sie Ihr Talentprofil und bewerben Sie sich mit einem Klick –
-              oder lassen Sie sich von Unternehmen finden.
+              {d.jobDetail.interestText}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/registrieren"
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow hover:bg-primary/90"
               >
-                Jetzt bewerben
+                {d.jobDetail.applyNow}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <button
@@ -179,7 +182,7 @@ export default async function JobDetailPage({
                 className="inline-flex items-center gap-2 rounded-xl border border-input bg-white px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
               >
                 <Bookmark className="h-4 w-4" />
-                Merken
+                {d.jobDetail.save}
               </button>
             </div>
           </div>
@@ -204,7 +207,7 @@ export default async function JobDetailPage({
               </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Unternehmensprofil folgt in Phase 6 (Arbeitgeber-Dashboard).
+              {d.jobDetail.companySoon}
             </p>
           </div>
         </aside>
@@ -214,7 +217,7 @@ export default async function JobDetailPage({
       <section className="container pb-10">
         <h2 className="flex items-center gap-2 text-lg font-extrabold text-navy">
           <span aria-hidden className="h-6 w-1 rounded-full bg-brand-orange" />
-          Ähnliche Jobs
+          {d.jobDetail.similar}
         </h2>
         <ul className="mt-4 flex flex-col gap-3">
           {similar.map((j) => (

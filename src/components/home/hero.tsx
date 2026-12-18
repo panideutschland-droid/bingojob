@@ -1,100 +1,83 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Briefcase, ChevronDown, MapPin, Search } from "lucide-react";
-import { HERO_CHIPS, RADIUS_OPTIONS } from "@/lib/demo-data";
+import { Button } from "@/components/ui/button";
+import { HERO_CHIPS } from "@/lib/demo-data";
+import { useLocale } from "@/i18n/locale-provider";
 
 export function Hero() {
+  const { d } = useLocale();
+
   return (
-    <section className="relative overflow-hidden bg-navy">
-      {/* hero photo, blended into navy via masks */}
+    <section className="relative overflow-hidden bg-navy pb-24 pt-8 text-white sm:pt-14">
+      {/* hero photo on the right, faded into the navy background */}
+      <Image
+        src="/assets/hero-woman.png"
+        alt=""
+        width={360}
+        height={460}
+        priority
+        className="pointer-events-none absolute right-0 top-1/2 hidden w-[42%] max-w-sm -translate-y-1/2 object-contain opacity-90 [mask-image:linear-gradient(to_left,black_55%,transparent_100%)] sm:block"
+      />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-[52%] sm:w-[46%] lg:w-[42%]"
-      >
-        <Image
-          src="/assets/hero-woman.png"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 42vw, 52vw"
-          className="object-cover object-top [mask-image:linear-gradient(to_right,transparent,black_35%)]"
-        />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy to-transparent" />
-      </div>
+        className="absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-white/5 blur-3xl"
+      />
 
-      <div className="container relative z-10 pb-14 pt-8 sm:pt-12">
-        <h1 className="max-w-[16ch] font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:max-w-none lg:text-5xl">
-          Du wählst deinen
+      <div className="container relative">
+        <h1 className="max-w-xl font-display text-4xl font-extrabold leading-tight sm:text-5xl">
+          {d.hero.headlineA}
           <br />
-          Erfolg.
+          {d.hero.headlineB}
         </h1>
-        <p className="mt-2 font-display text-lg font-semibold italic text-brand-orange sm:text-xl">
-          Treffen statt suchen.
+        <p className="mt-3 font-display text-lg italic text-brand-orange sm:text-xl">
+          {d.hero.subtitle}
         </p>
 
         {/* search card */}
         <form
           action="/jobs"
-          className="relative z-10 mt-6 w-[62%] min-w-[270px] max-w-sm rounded-2xl bg-white p-3 shadow-xl sm:p-4 lg:w-full lg:max-w-4xl"
+          method="GET"
+          className="mt-8 max-w-2xl rounded-xl bg-white p-2 shadow-xl sm:flex sm:items-center sm:gap-2"
         >
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-            <label className="flex flex-1 items-center gap-3 rounded-xl border border-input bg-white px-4 py-3">
-              <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
-              <span className="sr-only">Jobtitel, Branche oder Standort</span>
-              <input
-                type="text"
-                name="q"
-                placeholder="Jobtitel, Branche oder Standort"
-                className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-            </label>
-
-            <label className="flex flex-1 items-center gap-3 rounded-xl border border-input bg-white px-4 py-3">
-              <MapPin className="h-5 w-5 shrink-0 text-muted-foreground" />
-              <span className="sr-only">Ort oder PLZ</span>
-              <input
-                type="text"
-                name="ort"
-                placeholder="Ort oder PLZ"
-                className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </label>
-
-            <label className="flex flex-1 items-center gap-3 rounded-xl border border-input bg-white px-4 py-3">
-              <Briefcase className="h-5 w-5 shrink-0 text-muted-foreground" />
-              <span className="sr-only">Umkreis</span>
-              <select
-                name="radius"
-                defaultValue="25"
-                className="w-full cursor-pointer appearance-none bg-transparent text-sm text-foreground outline-none"
-              >
-                {RADIUS_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.value === "de" ? o.label : `Umkreis: ${o.label}`}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </label>
-
-            <button
-              type="submit"
-              className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90"
+          <div className="grid gap-2 sm:flex-1 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border">
+            <input
+              name="q"
+              placeholder={d.hero.phKeyword}
+              className="h-12 rounded-lg border border-border px-3 text-sm text-foreground outline-none placeholder:text-foreground/45 focus:border-brand-orange sm:border-0 sm:rounded-none"
+            />
+            <input
+              name="ort"
+              placeholder={d.hero.phOrt}
+              className="h-12 rounded-lg border border-border px-3 text-sm text-foreground outline-none placeholder:text-foreground/45 focus:border-brand-orange sm:border-0 sm:rounded-none"
+            />
+            <select
+              name="radius"
+              defaultValue="25"
+              aria-label={d.hero.radius}
+              className="h-12 rounded-lg border border-border px-3 text-sm text-foreground/70 outline-none focus:border-brand-orange sm:border-0 sm:rounded-none"
             >
-              <Search className="h-4 w-4" />
-              Jobs finden
-            </button>
+              <option value="5">+ 5 km</option>
+              <option value="10">+ 10 km</option>
+              <option value="25">+ 25 km</option>
+              <option value="50">+ 50 km</option>
+              <option value="100">+ 100 km</option>
+              <option value="de">{d.hero.nationwide}</option>
+            </select>
           </div>
+          <Button type="submit" className="mt-2 h-12 w-full sm:mt-0 sm:w-auto sm:px-7">
+            {d.hero.submit}
+          </Button>
         </form>
 
-        {/* quick category chips on the navy area */}
-        <div className="relative z-10 mt-6 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mt-8">
+        {/* quick chips */}
+        <div className="mt-5 flex flex-wrap gap-2">
           {HERO_CHIPS.map((chip) => (
             <Link
               key={chip.label}
               href={`/jobs?kategorie=${encodeURIComponent(chip.category)}`}
-              className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-navy shadow transition-colors hover:bg-muted"
+              className="rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-navy shadow transition-colors hover:bg-brand-orange hover:text-white"
             >
               {chip.label}
             </Link>

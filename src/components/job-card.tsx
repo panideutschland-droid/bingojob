@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Bookmark, MapPin } from "lucide-react";
 import type { DemoJob } from "@/lib/demo-data";
+import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
 const BADGE_STYLES = {
@@ -10,6 +13,7 @@ const BADGE_STYLES = {
 } as const;
 
 export function JobCard({ job }: { job: DemoJob }) {
+  const { d } = useLocale();
   const CompanyIcon = job.companyIcon;
 
   return (
@@ -60,7 +64,7 @@ export function JobCard({ job }: { job: DemoJob }) {
             {job.city} • {job.type}
             {job.remote && (
               <span className="ml-1 rounded-full bg-muted px-1.5 py-px text-[0.6rem]">
-                Homeoffice
+                {d.common.homeoffice}
               </span>
             )}
           </p>
@@ -83,7 +87,7 @@ export function JobCard({ job }: { job: DemoJob }) {
           )}
           <button
             type="button"
-            aria-label={`${job.title} merken`}
+            aria-label={`${job.title} ${d.jobDetail.saveAria}`}
             className="text-muted-foreground transition-colors hover:text-brand-orange"
           >
             <Bookmark className="h-5 w-5" strokeWidth={1.8} />
@@ -93,13 +97,13 @@ export function JobCard({ job }: { job: DemoJob }) {
 
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
         <span className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground/70">
-          Demo-Anzeige
+          {d.common.demoAd}
         </span>
         <Link
           href={`/jobs/${job.slug}`}
           className="flex items-center gap-1 text-xs font-bold text-brand-orange hover:underline"
         >
-          Bewerben
+          {d.common.apply}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

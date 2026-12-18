@@ -3,11 +3,15 @@ import Link from "next/link";
 import { Briefcase, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { JobCard } from "@/components/job-card";
 import { DEMO_CATEGORIES, DEMO_JOBS, EMPLOYMENT_TYPES, RADIUS_OPTIONS } from "@/lib/demo-data";
+import { getDictionary } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Jobs finden",
-  description: "Durchsuchen Sie aktuelle Stellenangebote auf BinGoJob – nach Titel, Ort, Branche und Arbeitszeit.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getDictionary();
+  return {
+    title: d.jobsPage.title,
+    description: d.jobsPage.intro,
+  };
+}
 
 const PAGE_SIZE = 5;
 
@@ -16,6 +20,7 @@ export default async function JobsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const d = await getDictionary();
   const sp = await searchParams;
   const q = String(sp.q ?? "").trim().toLowerCase();
   const ort = String(sp.ort ?? "").trim().toLowerCase();
@@ -63,11 +68,11 @@ export default async function JobsPage({
       <section className="bg-navy py-8">
         <div className="container">
           <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-            Jobs finden
+            {d.jobsPage.title}
           </h1>
           <p className="mt-1 text-sm text-white/70">
-            {results.length} {results.length === 1 ? "Stelle" : "Stellen"} gefunden
-            <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[0.65rem] uppercase">Demo-Daten</span>
+            {results.length} {results.length === 1 ? d.jobsPage.foundSingular : d.jobsPage.foundPlural}
+            <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 text-[0.65rem] uppercase">{d.common.demoData}</span>
           </p>
         </div>
       </section>
@@ -77,29 +82,29 @@ export default async function JobsPage({
         <form action="/jobs" className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-2 text-sm font-bold text-navy">
             <SlidersHorizontal className="h-4 w-4" />
-            Filter
+            {d.jobsPage.filter}
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <label className={fieldCls}>
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <input type="text" name="q" defaultValue={q} placeholder="Jobtitel oder Stichwort" className={inputCls} />
+              <input type="text" name="q" defaultValue={q} placeholder={d.jobsPage.phKeyword} className={inputCls} />
             </label>
             <label className={fieldCls}>
               <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <input type="text" name="ort" defaultValue={ort} placeholder="Ort oder PLZ" className={inputCls} />
+              <input type="text" name="ort" defaultValue={ort} placeholder={d.jobsPage.phOrt} className={inputCls} />
             </label>
             <label className={fieldCls}>
               <Briefcase className="h-4 w-4 shrink-0 text-muted-foreground" />
               <select name="radius" defaultValue={radius} className="w-full appearance-none bg-transparent text-sm outline-none">
                 {RADIUS_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.value === "de" ? o.label : `Umkreis: ${o.label}`}</option>
+                  <option key={o.value} value={o.value}>{o.value === "de" ? d.hero.nationwide : `${d.hero.radius}: ${o.label}`}</option>
                 ))}
               </select>
               <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
             </label>
             <label className={fieldCls}>
               <select name="kategorie" defaultValue={kategorie} className="w-full appearance-none bg-transparent text-sm outline-none">
-                <option value="">Alle Kategorien</option>
+                <option value="">{d.jobsPage.allCategories}</option>
                 {DEMO_CATEGORIES.map((c) => (
                   <option key={c.slug} value={c.name}>{c.name}</option>
                 ))}
@@ -119,17 +124,17 @@ export default async function JobsPage({
             <label className="cursor-pointer">
               <input type="radio" name="typ" value="" defaultChecked={!typ} className="peer sr-only" />
               <span className="inline-block rounded-full border border-input bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground/70 peer-checked:border-brand-orange peer-checked:bg-orange-50 peer-checked:text-brand-orange">
-                Alle
+                {d.jobsPage.all}
               </span>
             </label>
             <label className="cursor-pointer">
               <input type="checkbox" name="remote" value="1" defaultChecked={remote} className="peer sr-only" />
               <span className="inline-block rounded-full border border-input bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground/70 peer-checked:border-brand-orange peer-checked:bg-orange-50 peer-checked:text-brand-orange">
-                Homeoffice
+                {d.common.homeoffice}
               </span>
             </label>
             <button type="submit" className="ml-auto rounded-full bg-primary px-5 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90">
-              Filtern
+              {d.jobsPage.filtern}
             </button>
           </div>
         </form>
@@ -138,21 +143,21 @@ export default async function JobsPage({
       {/* results */}
       <section className="container py-6">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-semibold text-foreground">{results.length} Ergebnisse</p>
+          <p className="text-sm font-semibold text-foreground">{results.length} {d.common.results}</p>
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Sortierung:</span>
-            <Link href={buildQuery({ sort: "neu", seite: "1" })} className={sort !== "alt" ? "font-bold text-brand-orange" : "text-foreground/70 hover:text-foreground"}>Neueste</Link>
+            <span className="text-muted-foreground">{d.jobsPage.sortierung}</span>
+            <Link href={buildQuery({ sort: "neu", seite: "1" })} className={sort !== "alt" ? "font-bold text-brand-orange" : "text-foreground/70 hover:text-foreground"}>{d.jobsPage.neueste}</Link>
             <span className="text-border">|</span>
-            <Link href={buildQuery({ sort: "alt", seite: "1" })} className={sort === "alt" ? "font-bold text-brand-orange" : "text-foreground/70 hover:text-foreground"}>Älteste</Link>
+            <Link href={buildQuery({ sort: "alt", seite: "1" })} className={sort === "alt" ? "font-bold text-brand-orange" : "text-foreground/70 hover:text-foreground"}>{d.jobsPage.aelteste}</Link>
           </div>
         </div>
 
         {pageJobs.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
-            <p className="font-semibold text-foreground">Keine Stellen gefunden.</p>
-            <p className="mt-1 text-sm text-muted-foreground">Passen Sie Ihre Filter an oder starten Sie eine neue Suche.</p>
+            <p className="font-semibold text-foreground">{d.jobsPage.emptyTitle}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{d.jobsPage.emptyText}</p>
             <Link href="/jobs" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground">
-              Filter zurücksetzen
+              {d.jobsPage.reset}
             </Link>
           </div>
         ) : (

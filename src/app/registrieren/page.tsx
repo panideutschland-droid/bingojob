@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
 import { RegisterForm } from "@/components/forms/register-form";
+import { getDictionary } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Registrieren",
-  description:
-    "Registrieren Sie sich bei BinGoJob – als Jobsuchende:r mit Talentprofil oder als Unternehmen.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getDictionary();
+  return {
+    title: d.register.title,
+    description: d.register.subtitle,
+  };
+}
 
-export default function RegistrierenPage() {
+export default async function RegistrierenPage() {
+  const d = await getDictionary();
   return (
     <>
       <section className="bg-navy py-10">
         <div className="container max-w-3xl">
           <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">
-            Registrieren
+            {d.register.title}
           </h1>
           <p className="mt-2 text-sm text-white/75 sm:text-base">
-            Erstellen Sie Ihr Konto – kostenlos und in wenigen Minuten.
+            {d.register.subtitle}
           </p>
         </div>
       </section>

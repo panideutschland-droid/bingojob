@@ -4,12 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { BriefcaseBusiness, CheckCircle2, FileCheck2, Upload, UserRound } from "lucide-react";
 import { ConsentCheckbox } from "@/components/forms/consent-checkbox";
-import {
-  CONSENT_COMPANY_PUBLIC,
-  CONSENT_TALENT_PUBLIC,
-  CONSENT_TERMS_PRIVACY,
-} from "@/lib/legal";
 import { EMPLOYMENT_TYPES } from "@/lib/demo-data";
+import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
 const inputCls =
@@ -23,6 +19,7 @@ type Status =
   | { kind: "error"; message: string; fieldErrors?: Record<string, string[]> };
 
 export function RegisterForm() {
+  const { d } = useLocale();
   const [role, setRole] = useState<Role>("seeker");
   const [cvName, setCvName] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -52,11 +49,11 @@ export function RegisterForm() {
       <div className="rounded-2xl border border-brand-green/30 bg-emerald-50 p-6 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-brand-green" />
         <h2 className="mt-3 font-display text-lg font-extrabold text-navy">
-          Fast geschafft!
+          {d.register.successTitle}
         </h2>
         <p className="mt-2 text-sm text-foreground/75">{status.message}</p>
         <p className="mt-3 text-xs text-muted-foreground">
-          (Demo – die Registrierung mit E-Mail-Verifizierung folgt in Phase 4.)
+          {d.register.successNote}
         </p>
       </div>
     );
@@ -75,7 +72,7 @@ export function RegisterForm() {
           )}
         >
           <UserRound className="h-4 w-4" />
-          Ich suche einen Job
+          {d.register.seekerTab}
         </button>
         <button
           type="button"
@@ -86,7 +83,7 @@ export function RegisterForm() {
           )}
         >
           <BriefcaseBusiness className="h-4 w-4" />
-          Ich suche Mitarbeiter
+          {d.register.employerTab}
         </button>
       </div>
 
@@ -94,55 +91,56 @@ export function RegisterForm() {
         {role === "seeker" ? (
           <>
             <div>
-              <input name="firstName" placeholder="Vorname *" required className={inputCls} />
+              <input name="firstName" placeholder={d.register.firstName} required className={inputCls} />
               {first("firstName") && <p className="mt-1 text-xs text-destructive">{first("firstName")}</p>}
             </div>
             <div>
-              <input name="lastName" placeholder="Nachname *" required className={inputCls} />
+              <input name="lastName" placeholder={d.register.lastName} required className={inputCls} />
               {first("lastName") && <p className="mt-1 text-xs text-destructive">{first("lastName")}</p>}
             </div>
             <div className="sm:col-span-2">
-              <input name="headline" placeholder="Berufsbezeichnung, z. B. Softwareentwicklerin *" required className={inputCls} />
+              <input name="headline" placeholder={d.register.headline} required className={inputCls} />
               {first("headline") && <p className="mt-1 text-xs text-destructive">{first("headline")}</p>}
             </div>
             <div>
               <label htmlFor="birthDate" className="mb-1 block text-xs font-semibold text-foreground/70">
-                Geburtsdatum
+                {d.register.birthDate}
               </label>
               <input id="birthDate" type="date" name="birthDate" max={new Date().toISOString().slice(0, 10)} className={inputCls} />
               {first("birthDate") && <p className="mt-1 text-xs text-destructive">{first("birthDate")}</p>}
             </div>
             <div>
               <label htmlFor="gender" className="mb-1 block text-xs font-semibold text-foreground/70">
-                Geschlecht
+                {d.register.gender}
               </label>
               <select id="gender" name="gender" className={inputCls}>
-                <option value="">Bitte wählen</option>
-                <option value="maennlich">männlich</option>
-                <option value="weiblich">weiblich</option>
-                <option value="divers">divers</option>
-                <option value="keine-angabe">keine Angabe</option>
+                <option value="">{d.register.genderChoose}</option>
+                <option value="maennlich">{d.register.genderM}</option>
+                <option value="weiblich">{d.register.genderF}</option>
+                <option value="divers">{d.register.genderD}</option>
+                <option value="keine-angabe">{d.register.genderNA}</option>
               </select>
             </div>
             <div>
-              <input name="city" placeholder="Ort *" required className={inputCls} />
+              <input name="city" placeholder={d.register.city} required className={inputCls} />
               {first("city") && <p className="mt-1 text-xs text-destructive">{first("city")}</p>}
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-input bg-white px-3.5">
               <input type="checkbox" name="remotePreferred" value="true" id="remote" className="h-4 w-4 accent-[#FF6900]" />
-              <label htmlFor="remote" className="text-sm text-foreground/80">Homeoffice bevorzugt</label>
+              <label htmlFor="remote" className="text-sm text-foreground/80">{d.register.remotePreferred}</label>
             </div>
             {/* desired employment types – multi select */}
             <div className="sm:col-span-2">
               <p className="mb-1.5 text-xs font-semibold text-foreground/70">
-                Gewünschte Arbeitszeit * <span className="font-normal text-muted-foreground">(Mehrfachauswahl möglich)</span>
+                {d.register.desiredTypes}{" "}
+                <span className="font-normal text-muted-foreground">{d.register.multiNote}</span>
               </p>
               <div className="flex flex-wrap gap-2">
                 {EMPLOYMENT_TYPES.map((t) => (
                   <label key={t} className="cursor-pointer">
                     <input type="checkbox" name="desiredJobTypes" value={t} className="peer sr-only" />
                     <span className="inline-block rounded-full border border-input bg-white px-4 py-2 text-xs font-semibold text-foreground/70 peer-checked:border-brand-orange peer-checked:bg-orange-50 peer-checked:text-brand-orange">
-                      {t}
+                      {d.types[t]}
                     </span>
                   </label>
                 ))}
@@ -152,14 +150,14 @@ export function RegisterForm() {
             <div className="sm:col-span-2">
               <textarea
                 name="skills"
-                placeholder="Ihre Fähigkeiten, z. B. React, TypeScript, Projektmanagement *"
+                placeholder={d.register.skills}
                 required
                 rows={2}
                 className={inputCls}
               />
               {first("skills") && <p className="mt-1 text-xs text-destructive">{first("skills")}</p>}
               <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                Fähigkeiten mit Komma trennen. Nachweise/Zertifikate können Sie später im Profil hochladen.
+                {d.register.skillsHint}
               </p>
             </div>
             {/* Lebenslauf upload */}
@@ -167,7 +165,7 @@ export function RegisterForm() {
               <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-input bg-white px-3.5 py-3 text-sm text-foreground/80 transition-colors hover:border-brand-orange">
                 <Upload className="h-5 w-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">
-                  {cvName || "Lebenslauf hochladen (PDF, DOC, DOCX – max. 5 MB)"}
+                  {cvName || d.register.cvUpload}
                 </span>
                 {cvName && <FileCheck2 className="h-4 w-4 shrink-0 text-brand-green" />}
                 <input
@@ -180,33 +178,33 @@ export function RegisterForm() {
               </label>
               {first("lebenslauf") && <p className="mt-1 text-xs text-destructive">{first("lebenslauf")}</p>}
               <p className="mt-1 text-[0.65rem] text-muted-foreground">
-                Optional. Ihr Lebenslauf wird nur mit Ihrer Einwilligung an verifizierte Unternehmen weitergegeben.
+                {d.register.cvHint}
               </p>
             </div>
           </>
         ) : (
           <>
             <div className="sm:col-span-2">
-              <input name="companyName" placeholder="Unternehmensname *" required className={inputCls} />
+              <input name="companyName" placeholder={d.register.companyName} required className={inputCls} />
               {first("companyName") && <p className="mt-1 text-xs text-destructive">{first("companyName")}</p>}
             </div>
             <div>
-              <input name="contactName" placeholder="Ansprechperson *" required className={inputCls} />
+              <input name="contactName" placeholder={d.register.contactName} required className={inputCls} />
               {first("contactName") && <p className="mt-1 text-xs text-destructive">{first("contactName")}</p>}
             </div>
             <div>
-              <input name="city" placeholder="Unternehmensort *" required className={inputCls} />
+              <input name="city" placeholder={d.register.companyCity} required className={inputCls} />
               {first("city") && <p className="mt-1 text-xs text-destructive">{first("city")}</p>}
             </div>
           </>
         )}
 
         <div>
-          <input type="email" name="email" placeholder="E-Mail-Adresse *" required className={inputCls} />
+          <input type="email" name="email" placeholder={d.register.email} required className={inputCls} />
           {first("email") && <p className="mt-1 text-xs text-destructive">{first("email")}</p>}
         </div>
         <div>
-          <input type="password" name="password" placeholder="Passwort (min. 8 Zeichen) *" required minLength={8} className={inputCls} />
+          <input type="password" name="password" placeholder={d.register.password} required minLength={8} className={inputCls} />
           {first("password") && <p className="mt-1 text-xs text-destructive">{first("password")}</p>}
         </div>
       </div>
@@ -214,22 +212,22 @@ export function RegisterForm() {
       {/* required legal consents – before submitting */}
       <div className="mt-5 space-y-3">
         <ConsentCheckbox name="consentTerms" error={first("consentTerms")}>
-          {CONSENT_TERMS_PRIVACY}{" "}
+          {d.legal.termsPrivacy}{" "}
           <Link href="/datenschutz" className="font-semibold text-brand-orange hover:underline">
-            Datenschutzerklärung
+            {d.legal.datenschutz}
           </Link>{" "}
           ·{" "}
           <Link href="/agb" className="font-semibold text-brand-orange hover:underline">
-            AGB
+            {d.legal.agb}
           </Link>
         </ConsentCheckbox>
         {role === "seeker" ? (
           <ConsentCheckbox name="consentPublicProfile" error={first("consentPublicProfile")}>
-            {CONSENT_TALENT_PUBLIC}
+            {d.legal.talentPublic}
           </ConsentCheckbox>
         ) : (
           <ConsentCheckbox name="consentCompanyPublic" error={first("consentCompanyPublic")}>
-            {CONSENT_COMPANY_PUBLIC}
+            {d.legal.companyPublic}
           </ConsentCheckbox>
         )}
       </div>
@@ -246,15 +244,15 @@ export function RegisterForm() {
         className="mt-5 w-full rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow transition-colors hover:bg-primary/90 disabled:opacity-60"
       >
         {status.kind === "sending"
-          ? "Wird gesendet …"
+          ? d.register.sending
           : role === "seeker"
-            ? "Talentprofil erstellen"
-            : "Unternehmen registrieren"}
+            ? d.register.submitSeeker
+            : d.register.submitEmployer}
       </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        Bereits registriert?{" "}
+        {d.register.already}{" "}
         <Link href="/login" className="font-semibold text-brand-orange hover:underline">
-          Login
+          {d.nav.login}
         </Link>
       </p>
     </form>

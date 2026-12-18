@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Award, BadgeCheck, Calendar, Clock, MapPin } from "lucide-react";
 import type { DemoTalent } from "@/lib/demo-data";
+import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
 export function TalentCard({ talent }: { talent: DemoTalent }) {
+  const { d } = useLocale();
+
   return (
     <li className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-start gap-4">
@@ -21,7 +26,7 @@ export function TalentCard({ talent }: { talent: DemoTalent }) {
             {talent.verified && (
               <BadgeCheck
                 className="h-4 w-4 text-brand-green"
-                aria-label="Verifiziertes Profil"
+                aria-label={d.talentePage.verified}
               />
             )}
           </p>
@@ -31,10 +36,10 @@ export function TalentCard({ talent }: { talent: DemoTalent }) {
               <MapPin className="h-3.5 w-3.5" />
               {talent.city}
             </span>
-            {talent.remote && <span className="rounded-full bg-muted px-1.5 py-px text-[0.6rem]">Homeoffice</span>}
+            {talent.remote && <span className="rounded-full bg-muted px-1.5 py-px text-[0.6rem]">{d.common.homeoffice}</span>}
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
-              {talent.experienceYears} Jahre Erfahrung
+              {talent.experienceYears} {d.talentePage.yearsExp}
             </span>
             <span className="flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5" />
@@ -55,13 +60,16 @@ export function TalentCard({ talent }: { talent: DemoTalent }) {
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Award className="h-4 w-4 text-brand-orange" />
-          {talent.certificates} {talent.certificates === 1 ? "Nachweis" : "Nachweise"}
+          {talent.certificates}{" "}
+          {talent.certificates === 1
+            ? d.talentePage.certSingular
+            : d.talentePage.certPlural}
         </span>
         <Link
           href="/unternehmen"
           className="rounded-full bg-secondary px-4 py-1.5 text-xs font-bold text-secondary-foreground hover:bg-secondary/90"
         >
-          Profil anfragen
+          {d.talentePage.requestProfile}
         </Link>
       </div>
     </li>

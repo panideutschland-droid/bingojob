@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Building2, Home, Phone, Search } from "lucide-react";
+import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
-
-const ITEMS = [
-  { href: "/", label: "Start", icon: Home },
-  { href: "/jobs", label: "Jobs", icon: Search },
-  { href: "/unternehmen", label: "Unternehmen", icon: Building2 },
-  { href: "/ratgeber", label: "Ratgeber", icon: BookOpen },
-  { href: "/kontakt", label: "Kontakt", icon: Phone },
-];
 
 export function MobileNav() {
   const pathname = usePathname();
+  const { d } = useLocale();
+
+  const ITEMS = [
+    { href: "/", label: d.nav.start, icon: Home },
+    { href: "/jobs", label: d.nav.jobs, icon: Search },
+    { href: "/unternehmen", label: d.nav.unternehmen, icon: Building2 },
+    { href: "/ratgeber", label: d.nav.ratgeber, icon: BookOpen },
+    { href: "/kontakt", label: d.nav.kontakt, icon: Phone },
+  ];
 
   return (
     <nav

@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { PagePlaceholder } from "@/components/page-placeholder";
+import { getDictionary } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Datenschutz" };
+export async function generateMetadata(): Promise<Metadata> {
+  const d = await getDictionary();
+  return { title: d.pages.datenschutz };
+}
 
-export default function DatenschutzPage() {
+export default async function DatenschutzPage() {
+  const d = await getDictionary();
   return (
-    <PagePlaceholder title="Datenschutzerklärung">
+    <PagePlaceholder title={d.pages.datenschutz}>
       <p className="max-w-prose text-sm text-muted-foreground">
-        Platzhalter – die Datenschutzerklärung wird ergänzt.
+        {d.pages.legalPlaceholder}
       </p>
     </PagePlaceholder>
   );

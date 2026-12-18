@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLocale } from "@/i18n/locale-provider";
 
 interface PagePlaceholderProps {
   title: string;
@@ -6,6 +9,7 @@ interface PagePlaceholderProps {
 }
 
 export function PagePlaceholder({ title, children }: PagePlaceholderProps) {
+  const { d } = useLocale();
   return (
     <>
       <section className="bg-navy py-10">
@@ -18,7 +22,7 @@ export function PagePlaceholder({ title, children }: PagePlaceholderProps) {
       <section className="container py-8">
         {children ?? (
           <p className="text-sm text-muted-foreground">
-            Diese Seite befindet sich derzeit im Aufbau.
+            {d.pages.underConstruction}
           </p>
         )}
       </section>

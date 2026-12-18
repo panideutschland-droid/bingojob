@@ -5,19 +5,22 @@ import { useState } from "react";
 import { Menu, UserPlus, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
+import { LocaleSwitcher } from "@/i18n/locale-switcher";
+import { useLocale } from "@/i18n/locale-provider";
 import { cn } from "@/lib/utils";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Start" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/talente", label: "Talente" },
-  { href: "/unternehmen", label: "Unternehmen" },
-  { href: "/ratgeber", label: "Ratgeber" },
-  { href: "/kontakt", label: "Kontakt" },
-];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { d } = useLocale();
+
+  const NAV_ITEMS = [
+    { href: "/", label: d.nav.start },
+    { href: "/jobs", label: d.nav.jobs },
+    { href: "/talente", label: d.nav.talente },
+    { href: "/unternehmen", label: d.nav.unternehmen },
+    { href: "/ratgeber", label: d.nav.ratgeber },
+    { href: "/kontakt", label: d.nav.kontakt },
+  ];
 
   return (
     <header className="relative bg-navy">
@@ -42,22 +45,23 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LocaleSwitcher />
           <Link
             href="/login"
             className="hidden text-sm font-medium text-white/80 transition-colors hover:text-white sm:block"
           >
-            Login
+            {d.nav.login}
           </Link>
           <Link
             href="/registrieren"
             className={cn(buttonVariants({ size: "sm" }), "sm:h-10 sm:px-5")}
           >
             <UserPlus />
-            Registrieren
+            {d.nav.register}
           </Link>
           <button
             type="button"
-            aria-label={open ? "Menü schließen" : "Menü öffnen"}
+            aria-label={open ? d.nav.menuClose : d.nav.menuOpen}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-md text-white hover:bg-white/10 lg:hidden"
@@ -90,7 +94,7 @@ export function SiteHeader() {
             onClick={() => setOpen(false)}
             className="py-3 text-sm font-medium text-brand-orange"
           >
-            Login
+            {d.nav.login}
           </Link>
         </nav>
       </div>

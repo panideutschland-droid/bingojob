@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { registerSchema } from "@/lib/validation/register";
+import { registerSchemaFor } from "@/lib/validation/register";
+import { apiMessages } from "@/lib/validation/messages";
+import { getLocale } from "@/i18n/server";
 
 const CV_TYPES = [
   "application/pdf",
@@ -11,11 +13,14 @@ const CV_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 // Demo registration endpoint — validates server-side only.
 // Real persistence + Auth.js wiring lands in Phase 4.
 export async function POST(request: Request) {
+  const locale = await getLocale();
+  const e = apiMessages(locale);
+
   let formData: FormData;
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.json({ error: "Ungültige Anfrage." }, { status: 400 });
+    return NextResponse.json({ error: e.invalidRequest }, { status: 400 });
   }
 
   const body: Record<string, unknown> = Object.fromEntries(
@@ -26,11 +31,11 @@ export async function POST(request: Request) {
   // multi-value checkbox group arrives as repeated keys
   body.desiredJobTypes = formData.getAll("desiredJobTypes").map(String);
 
-  const parsed = registerSchema.safeParse(body);
+  const parsed = registerSchemaFor(locale).safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       {
-        error: "Bitte prüfen Sie Ihre Eingaben.",
+        error: e.checkInput,
         fieldErrors: parsed.error.flatten().fieldErrors,
       },
       { status: 422 }
@@ -43,13 +48,13 @@ export async function POST(request: Request) {
   if (file instanceof File && file.size > 0) {
     if (!CV_TYPES.includes(file.type)) {
       return NextResponse.json(
-        { error: "Bitte prüfen Sie Ihre Eingaben.", fieldErrors: { lebenslauf: ["Nur PDF-, DOC- oder DOCX-Dateien sind erlaubt."] } },
+        { error: e.checkInput, fieldErrors: { lebenslauf: [e.cvType] } },
         { status: 422 }
       );
     }
     if (file.size > CV_MAX_BYTES) {
       return NextResponse.json(
-        { error: "Bitte prüfen Sie Ihre Eingaben.", fieldErrors: { lebenslauf: ["Die Datei darf maximal 5 MB groß sein."] } },
+        { error: e.checkInput, fieldErrors: { lebenslauf: [e.cvSize] } },
         { status: 422 }
       );
     }
@@ -64,10 +69,7 @@ export async function POST(request: Request) {
   // Phase 4: create User + profile in DB, send verification email,
   // record consent timestamp + text version for GDPR audit trail.
   return NextResponse.json(
-    {
-      ok: true,
-      message: `Willkommen bei BinGoJob, ${name}! Bitte bestätigen Sie Ihre E-Mail-Adresse – wir haben Ihnen einen Verifizierungslink geschickt.`,
-    },
+    { ok: true, message: e.registerSuccess(name) },
     { status: 201 }
   );
 }
