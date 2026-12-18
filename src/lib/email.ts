@@ -1,10 +1,10 @@
 import { SITE_DOMAIN, SITE_EMAIL, SITE_NAME } from "./legal";
+import { sendViaGmail } from "./gmail";
 
 // Outbound mail for BinGoJob.
-// Production: set RESEND_API_KEY (+ optional MAIL_FROM) to send via
-// Resend's HTTPS API – no SMTP lib needed.
-// Dev/demo (no key): the message is logged to the server console as a
-// "demo outbox" entry instead of being sent.
+// Priority: 1) Gmail API (GMAIL_* env, real bingowork2022@gmail.com)
+//           2) Resend API (RESEND_API_KEY)
+//           3) dev outbox – logged to the server console
 
 interface Attachment {
   filename: string;
@@ -22,6 +22,15 @@ const FROM =
   process.env.MAIL_FROM ?? `${SITE_NAME} <${SITE_EMAIL}>`;
 
 export async function sendMail(msg: MailMessage): Promise<void> {
+  const hasGmail =
+    process.env.GMAIL_CLIENT_ID &&
+    process.env.GMAIL_CLIENT_SECRET &&
+    process.env.GMAIL_REFRESH_TOKEN;
+  if (hasGmail) {
+    await sendViaGmail({ from: FROM, ...msg });
+    return;
+  }
+
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
